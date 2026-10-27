@@ -1,0 +1,26 @@
+
+# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Build files
+dist/
+build/
+
+# Python (future ML service)
+.venv/
+__pycache__/
+*.pyc
+
+# Operating system
+.DS_Store
+
+# Logs
+*.log
+
+# VS Code local settings
+.vscode/
