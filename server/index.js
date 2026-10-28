@@ -8,6 +8,9 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+const watchRoutes = require("./routes/watchRoutes");
+
+app.use("/api/watches", watchRoutes);
 
 // Health check endpoint
 app.get("/api/health", (req, res) => {
