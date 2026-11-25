@@ -74,7 +74,7 @@ router.get("/", async (req, res) => {
 
     const [watches, total] = await Promise.all([
       Watch.find(filter)
-        .sort({ brand: 1, model: 1, reference: 1 })
+        .sort({ createdAt: -1, _id: 1 })
         .skip(skip)
         .limit(limitNumber)
         .lean(),

@@ -111,8 +111,8 @@ function App() {
 
   return (
     <main className="container">
-      <h1>Launchpad</h1>
-      <p>Discover your next timepiece.</p>
+      <h1>Époque</h1>
+      <p>Discover your time.</p>
 
       <h2>Explore Watches</h2>
 

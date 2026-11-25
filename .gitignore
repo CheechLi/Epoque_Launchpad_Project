@@ -10,6 +10,7 @@ node_modules/
 # Build files
 dist/
 build/
+backups/
 
 # Python (future ML service)
 .venv/

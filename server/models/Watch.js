@@ -1,8 +1,8 @@
-
 const mongoose = require("mongoose");
 
 const watchSchema = new mongoose.Schema(
   {
+    // Watch identification
     brand: {
       type: String,
       required: true,
@@ -21,17 +21,31 @@ const watchSchema = new mongoose.Schema(
       trim: true,
     },
 
+    name: String,
+
+    // Historical pricing
     priceMedian: Number,
     priceLow: Number,
     priceHigh: Number,
+    priceP25: Number,
+    priceP75: Number,
+    sampleCount: Number,
 
+    // Watch specifications
     movements: [String],
     caseMaterials: [String],
+    braceletMaterials: [String],
     sizes: [Number],
 
+    // Additional attributes
+    conditions: [String],
+    sex: [String],
+
+    // Production years
     yearMin: Number,
     yearMax: Number,
 
+    // External resources
     imageUrl: String,
     sourceUrl: String,
   },
