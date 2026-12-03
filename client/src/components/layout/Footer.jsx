@@ -8,7 +8,11 @@ function Footer() {
       <div className="footer-container">
         <div className="footer-content">
           <div className="footer-brand">
-            <Link to="/" className="brand-logo footer-logo" aria-label="Époque">
+            <Link
+              to="/explore"
+              className="brand-logo footer-logo"
+              aria-label="Époque"
+            >
               Époque<span>.</span>
             </Link>
 
@@ -23,7 +27,7 @@ function Footer() {
           <nav className="footer-navigation" aria-label="Footer navigation">
             <h3>Discover</h3>
 
-            <Link to="/">Home</Link>
+            <Link to="/explore">Home</Link>
 
             <Link to="/explore">Explore Watches</Link>
 

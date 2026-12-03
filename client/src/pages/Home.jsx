@@ -1,23 +1,17 @@
-import { Link } from "react-router-dom";
+import Hero from "../components/home/Hero";
+import FeaturedBrands from "../components/home/FeaturedBrands";
+import RecommendationIntro from "../components/home/RecommendationIntro";
+import HowItWorks from "../components/home/HowItWorks";
+import FinalCTA from "../components/home/FinalCTA";
 
 function Home() {
   return (
-    <main className="container home-page">
-      <h1>Discover your time.</h1>
-
-      <p>
-        Discover timepieces that reflect your style, preferences, and budget.
-      </p>
-
-      <div className="home-actions">
-        <Link to="/recommend" className="nav-cta">
-          Find Your Watch
-        </Link>
-
-        <Link to="/explore" className="home-secondary-link">
-          Explore Watches
-        </Link>
-      </div>
+    <main className="home-page">
+      <Hero />
+      <FeaturedBrands />
+      <RecommendationIntro />
+      <HowItWorks />
+      <FinalCTA />
     </main>
   );
 }

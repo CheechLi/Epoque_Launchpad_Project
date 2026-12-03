@@ -1,3 +1,4 @@
+import getWatchImage from "../utils/getWatchImage";
 import { Link } from "react-router-dom";
 import ScoreBreakdown from "./ScoreBreakdown";
 import PricingDataIndicator from "./PricingDataIndicator";
@@ -43,10 +44,18 @@ function RecommendationCard({ result, rank }) {
   const isWithinBudget = budgetStatus?.status === "within_budget";
 
   return (
-    <article className="recommendation-card">
+    <article
+      className={`recommendation-card ${
+        rank === 1 ? "recommendation-card-top" : ""
+      }`}
+    >
       {/* Ranking and Match Score */}
       <div className="recommendation-card-header">
-        <span className="recommendation-rank">#{rank} Recommendation</span>
+        <span className="recommendation-rank">
+          {rank === 1
+            ? "No. 01 — Top Match"
+            : `No. ${String(rank).padStart(2, "0")}`}
+        </span>
 
         <span className="match-score">
           {score != null
@@ -58,10 +67,10 @@ function RecommendationCard({ result, rank }) {
       </div>
 
       {/* Watch Image */}
-      {watch.imageUrl ? (
+      {getWatchImage(watch) ? (
         <img
           className="recommendation-image"
-          src={watch.imageUrl}
+          src={getWatchImage(watch)}
           alt={`${watch.brand} ${watch.model}`}
           loading="lazy"
         />
@@ -72,7 +81,9 @@ function RecommendationCard({ result, rank }) {
       )}
 
       {/* Watch Information */}
-      <h3>{watch.name || `${watch.brand} ${watch.model}`}</h3>
+      <span className="recommendation-brand">{watch.brand}</span>
+
+      <h3>{watch.model || watch.name}</h3>
 
       <p className="recommendation-reference">Reference: {watch.reference}</p>
 

@@ -212,60 +212,105 @@ function Recommend() {
     setError("");
   }
 
+  
   return (
-    <main className="container">
-      <h1>Époque</h1>
-      <p>Discover your time.</p>
+    <main className="container recommend-page">
+      <header className="recommend-page-header">
+        <span className="home-section-eyebrow">
+          Tailored to you
+        </span>
 
-      <Link to="/explore" className="back-link">
-        ← Back to Explore
-      </Link>
-
-      <section className="recommendation-section">
-        <h2>Find Your Perfect Watch</h2>
+        <h1>Find your perfect watch.</h1>
 
         <p>
-          Tell us your preferences and discover watches that match your
-          interests and budget.
+          Your preferences. Your budget. Your timepiece.
+          Discover personalized recommendations designed
+          around what matters to you.
         </p>
 
-        {optionsLoading && <p>Loading available preferences...</p>}
+        <Link to="/explore" className="recommend-explore-link">
+          ← Explore the collection
+        </Link>
+      </header>
 
-        {optionsError && <p>Error: {optionsError}</p>}
+      <section className="recommendation-section">
+        {optionsLoading && (
+          <p role="status">Loading available preferences...</p>
+        )}
 
-        <form className="recommendation-form" onSubmit={handleSubmit}>
+        {optionsError && (
+          <p role="alert">Error: {optionsError}</p>
+        )}
+
+        <form
+          className="recommendation-form"
+          onSubmit={handleSubmit}
+        >
           <fieldset disabled={loading}>
-            {/* Strict maximum budget */}
-            <div className="preference-field">
-              <label htmlFor="maxPrice">Maximum Budget (USD)</label>
+            <div className="recommend-form-heading">
+              <span className="home-section-eyebrow">
+                Make it personal
+              </span>
 
-              <input
-                id="maxPrice"
-                type="number"
-                min="0"
-                step="0.01"
-                placeholder="e.g. 10000"
-                value={preferences.maxPrice}
-                onChange={(event) =>
-                  updatePreference("maxPrice", event.target.value)
-                }
-              />
+              <h2>Your preferences</h2>
 
-              <small>
-                Watches with historical median prices above this amount will be
-                excluded. Leave blank if you have no budget limit.
-              </small>
+              <p>
+                Select the features that matter most to you.
+                All preferences are optional, but select at
+                least one to get started.
+              </p>
             </div>
 
-            {/* Optional preferred price range */}
+            {/* Categorical preferences */}
+            <div className="recommend-preference-grid">
+              {FIELDS.map((field) => (
+                <div
+                  className="preference-field"
+                  key={field.key}
+                >
+                  <label htmlFor={field.key}>
+                    {field.label}
+                  </label>
+
+                  <select
+                    id={field.key}
+                    value={preferences[field.key]}
+                    disabled={
+                      optionsLoading || Boolean(optionsError)
+                    }
+                    onChange={(event) =>
+                      updatePreference(
+                        field.key,
+                        event.target.value,
+                      )
+                    }
+                  >
+                    <option value="">No preference</option>
+
+                    {(options[field.key] || []).map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            </div>
+
+            {/* Preferred price range */}
             <div
               className="preferred-price-section"
               role="group"
               aria-labelledby="preferred-price-heading"
             >
               <h3 id="preferred-price-heading">
-                Preferred Price Range (Optional)
+                Your ideal price range
               </h3>
+
+              <p className="recommend-section-description">
+                Set an optional price range that feels
+                comfortable for you.
+              </p>
 
               <div className="preferred-price-inputs">
                 <div className="preference-field">
@@ -281,7 +326,10 @@ function Recommend() {
                     placeholder="e.g. 4000"
                     value={preferences.preferredMinPrice}
                     onChange={(event) =>
-                      updatePreference("preferredMinPrice", event.target.value)
+                      updatePreference(
+                        "preferredMinPrice",
+                        event.target.value,
+                      )
                     }
                   />
                 </div>
@@ -299,82 +347,115 @@ function Recommend() {
                     placeholder="e.g. 7000"
                     value={preferences.preferredMaxPrice}
                     onChange={(event) =>
-                      updatePreference("preferredMaxPrice", event.target.value)
+                      updatePreference(
+                        "preferredMaxPrice",
+                        event.target.value,
+                      )
                     }
                   />
                 </div>
               </div>
 
               <small className="preferred-price-note">
-                Watches closer to your preferred price range receive higher
-                match scores. Watches outside this range may still be
-                recommended if they satisfy your maximum budget.
+                Watches closer to your preferred price range
+                receive higher match scores. Watches outside
+                this range may still be recommended if they
+                satisfy your maximum budget.
               </small>
             </div>
 
-            {/* Categorical preferences */}
-            {FIELDS.map((field) => (
-              <div className="preference-field" key={field.key}>
-                <label htmlFor={field.key}>{field.label}</label>
+            {/* Maximum budget */}
+            <div className="recommend-budget-section">
+              <h3>Your maximum budget</h3>
 
-                <select
-                  id={field.key}
-                  value={preferences[field.key]}
-                  disabled={optionsLoading || Boolean(optionsError)}
+              <div className="preference-field">
+                <label htmlFor="maxPrice">
+                  Maximum Budget (USD)
+                </label>
+
+                <input
+                  id="maxPrice"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="e.g. 10000"
+                  value={preferences.maxPrice}
                   onChange={(event) =>
-                    updatePreference(field.key, event.target.value)
+                    updatePreference(
+                      "maxPrice",
+                      event.target.value,
+                    )
                   }
-                >
-                  <option value="">No preference</option>
+                />
 
-                  {(options[field.key] || []).map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
+                <small>
+                  Watches with historical median prices above
+                  this amount will be excluded. Leave blank
+                  if you have no budget limit.
+                </small>
               </div>
-            ))}
+            </div>
 
             {/* Form actions */}
             <div className="recommendation-actions">
-              <button type="submit" disabled={loading}>
-                {loading ? "Finding your watches..." : "Find My Watch"}
+              <button
+                type="submit"
+                className="recommend-submit-button"
+                disabled={loading}
+              >
+                {loading
+                  ? "Finding your watches..."
+                  : "Discover My Matches →"}
               </button>
 
-              <button type="button" onClick={handleReset}>
+              <button
+                type="button"
+                className="recommend-reset-button"
+                onClick={handleReset}
+              >
                 Reset Preferences
               </button>
             </div>
           </fieldset>
         </form>
 
-        {error && <p role="alert">Error: {error}</p>}
+        {error && (
+          <p className="recommend-error" role="alert">
+            {error}
+          </p>
+        )}
 
-        {/* Personalized recommendation results */}
+        {/* Personalized recommendations */}
         {results && (
           <section className="recommendation-results">
             <div className="recommendation-results-header">
-              <h2>Your Personalized Recommendations</h2>
+              <span className="home-section-eyebrow">
+                Selected for you
+              </span>
 
-              <p>
-                Showing {results.totalReturned} of {results.totalEligible}{" "}
+              <h2>Your personalized matches.</h2>
+
+              <p role="status">
+                Showing {results.totalReturned} of{" "}
+                {results.totalEligible.toLocaleString()}{" "}
                 eligible watches
               </p>
 
               <p className="data-note">
-                Ranked according to your selected preferences. Prices are
-                historical estimates, and match scores represent preference
-                alignment rather than predicted satisfaction.
+                Ranked according to your selected preferences.
+                Prices are historical estimates, and match
+                scores represent preference alignment rather
+                than predicted satisfaction.
               </p>
             </div>
 
             {results.recommendations.length === 0 ? (
               <div className="detail-section">
-                <h3>No Watches Found</h3>
+                <h3>No watches found</h3>
 
                 <p>
-                  Try increasing your maximum budget to discover more watches.
+                  Try increasing your maximum budget to
+                  discover more watches.
                 </p>
               </div>
             ) : (

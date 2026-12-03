@@ -1,4 +1,6 @@
+import getWatchImage from "../utils/getWatchImage";
 import PriceDistribution from "../components/PriceDistribution";
+import PricingDataIndicator from "../components/PricingDataIndicator";
 import { useEffect, useState } from "react";
 import { Link, useParams, useLocation } from "react-router-dom";
 
@@ -68,66 +70,143 @@ function WatchDetail() {
   }, [id]);
 
   return (
-    <main className="container">
-      <h1>Époque</h1>
-      <p>Discover your time.</p>
-
+    <main className="container watch-detail-page">
       <Link
         to={fromRecommendations ? "/recommend" : "/explore"}
-        className="back-link"
+        className="detail-back-link"
       >
         {fromRecommendations
           ? "← Back to Recommendations"
           : "← Back to Explore"}
       </Link>
 
-      {loading && <p>Loading watch details...</p>}
+      {loading && <p role="status">Loading watch details...</p>}
 
       {error && (
-        <div className="detail-section">
-          <h2>Unable to Load Watch</h2>
+        <div className="detail-section" role="alert">
+          <h2>Unable to load watch</h2>
           <p>{error}</p>
         </div>
       )}
 
       {!loading && !error && watch && (
         <div className="watch-detail">
-          {/* Watch Header */}
-          <header className="detail-header">
-            <h2>{watch.name || `${watch.brand} ${watch.model}`}</h2>
+          {/* Product overview */}
+          <section className="detail-overview">
+            <div className="detail-visual">
+              {getWatchImage(watch) ? (
+                <img
+                  className="detail-image"
+                  src={getWatchImage(watch)}
+                  alt={`${watch.brand} ${watch.model}`}
+                />
+              ) : (
+                <div className="detail-image-placeholder">
+                  <svg viewBox="0 0 120 160" fill="none" aria-hidden="true">
+                    <rect
+                      x="43"
+                      y="4"
+                      width="34"
+                      height="152"
+                      rx="10"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    />
 
-            <p>Reference: {watch.reference}</p>
-          </header>
+                    <circle
+                      cx="60"
+                      cy="80"
+                      r="43"
+                      fill="var(--color-neutral-soft)"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    />
 
-          {/* Watch Image */}
-          {watch.imageUrl ? (
-            <img
-              className="detail-image"
-              src={watch.imageUrl}
-              alt={`${watch.brand} ${watch.model}`}
-            />
-          ) : (
-            <div className="detail-image-placeholder">Image unavailable</div>
-          )}
+                    <circle
+                      cx="60"
+                      cy="80"
+                      r="35"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                    />
 
-          {/* Historical Pricing */}
-          <section className="detail-section">
-            <h3>Historical Pricing</h3>
+                    <path
+                      d="M60 58V80L76 90"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
 
-            <div className="median-price">{formatPrice(watch.priceMedian)}</div>
+                    <circle cx="60" cy="80" r="3" fill="currentColor" />
 
-            <p>Historical Median Price</p>
+                    <rect
+                      x="103"
+                      y="74"
+                      width="6"
+                      height="12"
+                      rx="2"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    />
+                  </svg>
+
+                  <span>Product image unavailable</span>
+                </div>
+              )}
+            </div>
+
+            <div className="detail-overview-content">
+              <span className="home-section-eyebrow">{watch.brand}</span>
+
+              <h1>{watch.model || watch.name}</h1>
+
+              <p className="detail-reference">Reference {watch.reference}</p>
+
+              <div className="detail-primary-price">
+                <span>Historical median price</span>
+
+                <strong>{formatPrice(watch.priceMedian)}</strong>
+
+                <small>Based on historical source data</small>
+              </div>
+
+              <PricingDataIndicator sampleCount={watch.sampleCount} />
+
+              <dl className="detail-quick-specs">
+                <dt>Movement</dt>
+                <dd>{formatList(watch.movements)}</dd>
+
+                <dt>Case material</dt>
+                <dd>{formatList(watch.caseMaterials)}</dd>
+
+                <dt>Bracelet material</dt>
+                <dd>{formatList(watch.braceletMaterials)}</dd>
+              </dl>
+
+              <Link to="/recommend" className="home-outline-cta">
+                Find Your Match
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </section>
+
+          {/* Historical pricing */}
+          <section className="detail-section detail-pricing-section">
+            <span className="home-section-eyebrow">Understand the value</span>
+
+            <h2>Historical pricing.</h2>
+
+            <p className="detail-section-description">
+              Explore the historical price range and distribution for this
+              reference.
+            </p>
+
             <PriceDistribution watch={watch} />
 
             <div className="price-grid">
               <div>
                 <span>Historical Low</span>
                 <strong>{formatPrice(watch.priceLow)}</strong>
-              </div>
-
-              <div>
-                <span>Historical High</span>
-                <strong>{formatPrice(watch.priceHigh)}</strong>
               </div>
 
               <div>
@@ -139,26 +218,24 @@ function WatchDetail() {
                 <span>75th Percentile</span>
                 <strong>{formatPrice(watch.priceP75)}</strong>
               </div>
-            </div>
 
-            <p>Source Sample Count: {watch.sampleCount ?? "N/A"}</p>
+              <div>
+                <span>Historical High</span>
+                <strong>{formatPrice(watch.priceHigh)}</strong>
+              </div>
+            </div>
 
             <p className="data-note">
               Prices are derived from historical source data and do not
               represent live market quotations.
             </p>
-
-            {Number.isFinite(watch.sampleCount) && watch.sampleCount < 10 && (
-              <p className="data-note">
-                Limited sample size. Pricing estimates should be interpreted
-                with caution.
-              </p>
-            )}
           </section>
 
-          {/* Watch Specifications */}
-          <section className="detail-section">
-            <h3>Watch Specifications</h3>
+          {/* Technical specifications */}
+          <section className="detail-section detail-specifications-section">
+            <span className="home-section-eyebrow">The finer details</span>
+
+            <h2>Watch specifications.</h2>
 
             <dl className="specification-list">
               <dt>Brand</dt>
@@ -200,21 +277,30 @@ function WatchDetail() {
 
             <p className="data-note">
               Reported sizes may include different watch dimensions and are not
-              necessarily case diameters.
+              necessarily case diameters. Reported attributes may come from
+              different historical listings of the same reference.
             </p>
           </section>
 
-          {/* Data Source */}
-          <section className="detail-section">
-            <h3>Data Source</h3>
+          {/* Data attribution */}
+          <section className="detail-section detail-source-section">
+            <div>
+              <span className="home-section-eyebrow">Data transparency</span>
 
-            <p>Space City Timepieces</p>
+              <h2>Behind the data.</h2>
+
+              <p>
+                Historical pricing and specifications provided by Space City
+                Timepieces.
+              </p>
+            </div>
 
             {watch.sourceUrl && (
               <a
                 href={watch.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                className="home-outline-cta"
               >
                 View Source Data ↗
               </a>

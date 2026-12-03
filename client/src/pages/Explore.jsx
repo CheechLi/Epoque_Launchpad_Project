@@ -1,10 +1,14 @@
-import { Link } from "react-router-dom";
-import { useEffect, useState } from "react";
+import getWatchImage from "../utils/getWatchImage";
+import { Link, useLocation } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 import "../App.css";
 
 const API_URL = "http://localhost:5001/api/watches";
 
 function Explore() {
+  const location = useLocation();
+  const handledNavigation = useRef(null);
+
   const [brands, setBrands] = useState([]);
   const [selectedBrand, setSelectedBrand] = useState("");
 
@@ -17,19 +21,23 @@ function Explore() {
   const [search, setSearch] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [sort, setSort] = useState("default");
+
   const [movements, setMovements] = useState([]);
   const [selectedMovement, setSelectedMovement] = useState("");
   const [movementsLoading, setMovementsLoading] = useState(true);
   const [movementsError, setMovementsError] = useState("");
+
   const [caseMaterials, setCaseMaterials] = useState([]);
   const [selectedCaseMaterial, setSelectedCaseMaterial] = useState("");
   const [caseMaterialsLoading, setCaseMaterialsLoading] = useState(true);
   const [caseMaterialsError, setCaseMaterialsError] = useState("");
+
   const [braceletMaterials, setBraceletMaterials] = useState([]);
   const [selectedBraceletMaterial, setSelectedBraceletMaterial] = useState("");
   const [braceletMaterialsLoading, setBraceletMaterialsLoading] =
     useState(true);
   const [braceletMaterialsError, setBraceletMaterialsError] = useState("");
+
   const [page, setPage] = useState(1);
 
   const [pagination, setPagination] = useState({
@@ -42,7 +50,66 @@ function Explore() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Fetch available brands from MongoDB
+  // Clear filters
+  function clearFilters() {
+    setSearch("");
+    setSelectedBrand("");
+    setSelectedModel("");
+    setSelectedMovement("");
+    setSelectedCaseMaterial("");
+    setSelectedBraceletMaterial("");
+    setMaxPrice("");
+    setSort("default");
+    setPage(1);
+  }
+
+  // Apply filters from homepage navigation
+  useEffect(() => {
+    if (location.pathname !== "/explore") {
+      return;
+    }
+
+    if (handledNavigation.current === location.key) {
+      return;
+    }
+
+    const params = new URLSearchParams(location.search);
+    const requestedBrand = params.get("brand")?.trim() || "";
+    const shouldReset = location.state?.resetFilters === true;
+
+    if (!requestedBrand && !shouldReset) {
+      handledNavigation.current = location.key;
+      return;
+    }
+
+    if (requestedBrand && brands.length === 0) {
+      return;
+    }
+
+    const matchedBrand = brands.find(
+      (brand) => brand.toLowerCase() === requestedBrand.toLowerCase(),
+    );
+
+    handledNavigation.current = location.key;
+
+    setSearch("");
+    setSelectedBrand(matchedBrand || "");
+    setSelectedModel("");
+    setSelectedMovement("");
+    setSelectedCaseMaterial("");
+    setSelectedBraceletMaterial("");
+    setMaxPrice("");
+    setSort("default");
+    setPage(1);
+  }, [
+    location.pathname,
+    location.search,
+    location.state,
+    location.key,
+    brands,
+  ]);
+
+  // Fetch available brands
   useEffect(() => {
     const controller = new AbortController();
 
@@ -58,7 +125,9 @@ function Explore() {
 
         const data = await response.json();
 
-        setBrands(data);
+        if (!controller.signal.aborted) {
+          setBrands(data);
+        }
       } catch (error) {
         if (error.name !== "AbortError") {
           console.error("Failed to fetch brands:", error);
@@ -71,7 +140,7 @@ function Explore() {
     return () => controller.abort();
   }, []);
 
-  // Fetch available movement types from MongoDB
+  // Fetch available movements
   useEffect(() => {
     const controller = new AbortController();
 
@@ -110,7 +179,7 @@ function Explore() {
     return () => controller.abort();
   }, []);
 
-  // Fetch available case materials from MongoDB
+  // Fetch available case materials
   useEffect(() => {
     const controller = new AbortController();
 
@@ -149,7 +218,7 @@ function Explore() {
     return () => controller.abort();
   }, []);
 
-  // Fetch available bracelet materials from MongoDB
+  // Fetch available bracelet materials
   useEffect(() => {
     const controller = new AbortController();
 
@@ -188,7 +257,7 @@ function Explore() {
     return () => controller.abort();
   }, []);
 
-  // Fetch available models whenever the brand changes
+  // Fetch models whenever the brand changes
   useEffect(() => {
     const controller = new AbortController();
 
@@ -292,8 +361,10 @@ function Explore() {
 
         const data = await response.json();
 
-        setWatches(data.watches);
-        setPagination(data.pagination);
+        if (!controller.signal.aborted) {
+          setWatches(data.watches);
+          setPagination(data.pagination);
+        }
       } catch (error) {
         if (error.name !== "AbortError") {
           setError(error.message);
@@ -321,20 +392,48 @@ function Explore() {
   ]);
 
   return (
-    <main className="container">
-      <h1>Époque</h1>
-      <p>Discover your time.</p>
+    <main className="container explore-page">
+      {/* Page heading */}
+      <section className="explore-header">
+        <div className="explore-header-content">
+          <span className="home-section-eyebrow">The Collection</span>
 
-      <Link to="/recommend" className="recommendation-link">
-        Find My Perfect Watch →
-      </Link>
+          <h1>Discover exceptional timepieces.</h1>
 
-      <h2>Explore Watches</h2>
+          <p>
+            Explore our curated collection of watches. Refine your search by
+            brand, movement, materials, and budget.
+          </p>
+        </div>
 
-      <section className="filters">
-        {/* Search */}
+        <Link to="/recommend" className="home-outline-cta">
+          Find Your Match
+          <span aria-hidden="true">→</span>
+        </Link>
+      </section>
+
+      {/* Filter heading */}
+      <div className="explore-filter-heading">
+        <div>
+          <h2>Refine your search</h2>
+
+          <p>Find a timepiece that suits your preferences.</p>
+        </div>
+
+        <button
+          type="button"
+          className="explore-reset-button"
+          onClick={clearFilters}
+        >
+          Clear all filters
+        </button>
+      </div>
+
+      {/* Filters */}
+      <section className="filters" aria-label="Watch filters">
         <input
           type="text"
+          aria-label="Search watches"
           placeholder="Search brand, model, or reference..."
           value={search}
           onChange={(e) => {
@@ -343,9 +442,9 @@ function Explore() {
           }}
         />
 
-        {/* Brand Filter */}
         <select
           value={selectedBrand}
+          aria-label="Filter by brand"
           onChange={(e) => {
             setSelectedBrand(e.target.value);
             setSelectedModel("");
@@ -362,9 +461,9 @@ function Explore() {
           ))}
         </select>
 
-        {/* Model Filter */}
         <select
           value={selectedModel}
+          aria-label="Filter by model"
           disabled={!selectedBrand || modelsLoading || Boolean(modelsError)}
           onChange={(e) => {
             setSelectedModel(e.target.value);
@@ -388,7 +487,6 @@ function Explore() {
           ))}
         </select>
 
-        {/* Movement Filter */}
         <select
           value={selectedMovement}
           aria-label="Filter by movement"
@@ -413,7 +511,6 @@ function Explore() {
           ))}
         </select>
 
-        {/* Case Material Filter */}
         <select
           value={selectedCaseMaterial}
           aria-label="Filter by case material"
@@ -438,7 +535,6 @@ function Explore() {
           ))}
         </select>
 
-        {/* Bracelet Material Filter */}
         <select
           value={selectedBraceletMaterial}
           aria-label="Filter by bracelet material"
@@ -463,15 +559,15 @@ function Explore() {
           ))}
         </select>
 
-        {/* Budget Filter */}
         <select
           value={maxPrice}
+          aria-label="Filter by maximum budget"
           onChange={(e) => {
             setMaxPrice(e.target.value);
             setPage(1);
           }}
         >
-          <option value="">All budgets</option>
+          <option value="">All Budgets</option>
           <option value="3000">Under $3,000</option>
           <option value="5000">Under $5,000</option>
           <option value="7500">Under $7,500</option>
@@ -479,7 +575,6 @@ function Explore() {
           <option value="15000">Under $15,000</option>
         </select>
 
-        {/* Sorting */}
         <select
           value={sort}
           aria-label="Sort watches"
@@ -492,26 +587,9 @@ function Explore() {
           <option value="price_asc">Price: Low to High</option>
           <option value="price_desc">Price: High to Low</option>
         </select>
-
-        {/* Clear Filters */}
-        <button
-          type="button"
-          onClick={() => {
-            setSearch("");
-            setSelectedBrand("");
-            setSelectedModel("");
-            setSelectedMovement("");
-            setSelectedCaseMaterial("");
-            setSelectedBraceletMaterial("");
-            setMaxPrice("");
-            setSort("default");
-            setPage(1);
-          }}
-        >
-          Clear Filters
-        </button>
       </section>
 
+      {/* Loading and error states */}
       {braceletMaterialsError && (
         <p>Error loading bracelet materials: {braceletMaterialsError}</p>
       )}
@@ -524,13 +602,16 @@ function Explore() {
 
       {modelsError && <p>Error loading models: {modelsError}</p>}
 
-      {loading && <p>Loading watches...</p>}
-      {error && <p>Error: {error}</p>}
+      {loading && <p role="status">Loading watches...</p>}
 
+      {error && <p role="alert">Error: {error}</p>}
+
+      {/* Watch collection */}
       {!loading && !error && (
         <>
-          <p>
-            Showing {watches.length} of {pagination.total} matching watches
+          <p className="explore-results-count" role="status">
+            Showing {watches.length} of {pagination.total.toLocaleString()}{" "}
+            matching watches
           </p>
 
           {watches.length === 0 && <p>No watches match your filters.</p>}
@@ -538,14 +619,29 @@ function Explore() {
           <div className="watch-grid">
             {watches.map((watch) => (
               <article className="watch-card" key={watch._id}>
-                <h3>
-                  {watch.brand} {watch.model}
-                </h3>
+                <div className="explore-watch-visual">
+                  {getWatchImage(watch) ? (
+                    <img
+                      src={getWatchImage(watch)}
+                      alt={`${watch.brand} ${watch.model}`}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span>Image unavailable</span>
+                  )}
+                </div>
+
+                <span className="home-section-eyebrow">{watch.brand}</span>
+
+                <h3>{watch.model}</h3>
 
                 <p>Reference: {watch.reference}</p>
 
-                <p>
-                  Estimated Price:{" "}
+                <span className="watch-price-label">
+                  Historical median price
+                </span>
+
+                <p className="watch-price">
                   {watch.priceMedian != null
                     ? `$${watch.priceMedian.toLocaleString()}`
                     : "N/A"}
@@ -564,15 +660,21 @@ function Explore() {
                   to={`/watches/${watch._id}`}
                   className="watch-detail-link"
                 >
-                  View Details →
+                  View Details
+                  <span aria-hidden="true"> →</span>
                 </Link>
               </article>
             ))}
           </div>
 
+          {/* Pagination */}
           {pagination.totalPages > 1 && (
-            <div className="pagination-controls">
-              <button disabled={page === 1} onClick={() => setPage(page - 1)}>
+            <div className="pagination">
+              <button
+                type="button"
+                disabled={page === 1}
+                onClick={() => setPage(page - 1)}
+              >
                 Previous
               </button>
 
@@ -581,6 +683,7 @@ function Explore() {
               </span>
 
               <button
+                type="button"
                 disabled={page >= pagination.totalPages}
                 onClick={() => setPage(page + 1)}
               >

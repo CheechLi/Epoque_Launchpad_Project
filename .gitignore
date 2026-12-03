@@ -25,3 +25,13 @@ __pycache__/
 
 # VS Code local settings
 .vscode/
+
+# Temporary watch data exports
+/all-watches.json
+/watches.json
+
+# External image acquisition data
+/server/data/watch-references.csv
+/server/data/image-candidates.json
+/server/data/image-unmatched.json
+/server/data/image-ambiguous.json

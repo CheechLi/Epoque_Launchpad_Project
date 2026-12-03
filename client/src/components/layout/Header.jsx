@@ -51,7 +51,7 @@ function Header() {
     <header className="site-header">
       <div className="header-container">
         <NavLink
-          to="/"
+          to="/explore"
           end
           className="brand-logo"
           aria-label="Époque home"
@@ -62,7 +62,7 @@ function Header() {
 
         <nav className="desktop-navigation" aria-label="Main navigation">
           <NavLink
-            to="/"
+            to="/explore"
             end
             className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}
           >
@@ -133,7 +133,7 @@ function Header() {
         hidden={!menuOpen}
       >
         <NavLink
-          to="/"
+          to="/explore"
           end
           onClick={closeMenu}
           className={({ isActive }) =>
