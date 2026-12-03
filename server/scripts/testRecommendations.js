@@ -469,3 +469,202 @@ assert.deepEqual(
 );
 
 console.log("All tie-breaking tests passed!");
+
+// ========================================
+// Preferred price range tests
+// ========================================
+
+const priceRangePreferences = {
+  preferredMinPrice: 4000,
+  preferredMaxPrice: 7000,
+};
+
+const priceRangeWatch = {
+  _id: "price-range-watch",
+  brand: "Omega",
+  model: "Seamaster Aqua Terra",
+  movements: ["Automatic"],
+  caseMaterials: ["Steel"],
+  braceletMaterials: ["Steel"],
+  sampleCount: 50,
+  priceMedian: 5929,
+};
+
+// Test 1: Full points inside the preferred range
+const withinRange = scoreWatch(priceRangeWatch, priceRangePreferences);
+
+assert.equal(withinRange.score, 100);
+assert.equal(withinRange.earnedPoints, 20);
+assert.equal(withinRange.possiblePoints, 20);
+assert.equal(withinRange.scoreBreakdown[0].status, "matched");
+
+// Test 2: Both boundaries receive full points
+for (const price of [4000, 7000]) {
+  const result = scoreWatch(
+    { ...priceRangeWatch, priceMedian: price },
+    priceRangePreferences,
+  );
+
+  assert.equal(result.earnedPoints, 20);
+  assert.equal(result.score, 100);
+}
+
+// Test 3: Partial points below the preferred range
+const belowRange = scoreWatch(
+  { ...priceRangeWatch, priceMedian: 2500 },
+  priceRangePreferences,
+);
+
+assert.equal(belowRange.earnedPoints, 10);
+assert.equal(belowRange.score, 50);
+assert.equal(belowRange.scoreBreakdown[0].status, "partially_matched");
+assert.equal(belowRange.partiallyMatchedPreferences.length, 1);
+
+// Test 4: Partial points above the preferred range
+const aboveRange = scoreWatch(
+  { ...priceRangeWatch, priceMedian: 8500 },
+  priceRangePreferences,
+);
+
+assert.equal(aboveRange.earnedPoints, 10);
+assert.equal(aboveRange.score, 50);
+assert.equal(aboveRange.scoreBreakdown[0].status, "partially_matched");
+
+// Test 5: Distant prices receive zero points
+for (const price of [500, 1000, 10000, 12000]) {
+  const result = scoreWatch(
+    { ...priceRangeWatch, priceMedian: price },
+    priceRangePreferences,
+  );
+
+  assert.equal(result.earnedPoints, 0);
+  assert.equal(result.score, 0);
+  assert.equal(result.scoreBreakdown[0].status, "not_matched");
+}
+
+// Test 6: Preferred range does not exclude watches
+const softRangeRanked = rankWatches(
+  [
+    { ...priceRangeWatch, _id: "low", priceMedian: 500 },
+    { ...priceRangeWatch, _id: "mid", priceMedian: 5000 },
+    { ...priceRangeWatch, _id: "high", priceMedian: 12000 },
+  ],
+  priceRangePreferences,
+);
+
+assert.equal(softRangeRanked.length, 3);
+assert.equal(softRangeRanked[0].watch._id, "mid");
+
+// Test 7: Maximum budget remains a strict constraint
+const overBudgetRange = scoreWatch(
+  { ...priceRangeWatch, priceMedian: 11000 },
+  {
+    ...priceRangePreferences,
+    maxPrice: 10000,
+  },
+);
+
+assert.equal(overBudgetRange, null);
+
+// Test 8: All preferences produce 85 possible points
+const combinedRangeResult = scoreWatch(priceRangeWatch, {
+  ...priceRangePreferences,
+  maxPrice: 10000,
+  brand: "Omega",
+  movement: "Automatic",
+  caseMaterial: "Steel",
+  braceletMaterial: "Steel",
+});
+
+assert.equal(combinedRangeResult.earnedPoints, 85);
+assert.equal(combinedRangeResult.possiblePoints, 85);
+assert.equal(combinedRangeResult.score, 100);
+assert.equal(combinedRangeResult.scoreBreakdown.length, 5);
+assert.equal(combinedRangeResult.budgetStatus.status, "within_budget");
+
+// Test 9: Missing or invalid prices
+for (const price of [undefined, null, NaN, Infinity, -1]) {
+  const result = scoreWatch(
+    { ...priceRangeWatch, priceMedian: price },
+    priceRangePreferences,
+  );
+
+  assert.equal(result.earnedPoints, 0);
+  assert.equal(result.scoreBreakdown[0].status, "unknown");
+  assert.equal(result.unknownPreferences.length, 1);
+}
+
+// Test 10: Equal boundaries are supported
+const exactRangeResult = scoreWatch(
+  { ...priceRangeWatch, priceMedian: 5000 },
+  {
+    preferredMinPrice: 5000,
+    preferredMaxPrice: 5000,
+  },
+);
+
+assert.equal(exactRangeResult.earnedPoints, 20);
+
+// Test 11: Minimum tolerance for narrow ranges
+const narrowRangeResult = scoreWatch(
+  { ...priceRangeWatch, priceMedian: 5500 },
+  {
+    preferredMinPrice: 5000,
+    preferredMaxPrice: 5000,
+  },
+);
+
+assert.equal(narrowRangeResult.earnedPoints, 10);
+
+// Test 12: Invalid range inputs are rejected
+const invalidPriceRanges = [
+  { preferredMinPrice: 4000 },
+  { preferredMaxPrice: 7000 },
+  { preferredMinPrice: 7000, preferredMaxPrice: 4000 },
+  { preferredMinPrice: -1, preferredMaxPrice: 7000 },
+  { preferredMinPrice: "4000", preferredMaxPrice: 7000 },
+  { preferredMinPrice: NaN, preferredMaxPrice: 7000 },
+  { preferredMinPrice: 4000, preferredMaxPrice: Infinity },
+  { preferredMinPrice: null, preferredMaxPrice: 7000 },
+  {
+    preferredMinPrice: 4000,
+    preferredMaxPrice: 7000,
+    maxPrice: 5000,
+  },
+];
+
+for (const preferences of invalidPriceRanges) {
+  assert.throws(() => scoreWatch(priceRangeWatch, preferences));
+}
+
+// Test 13: No range preserves existing scoring
+const noRangeResult = scoreWatch(priceRangeWatch, { brand: "Omega" });
+
+assert.equal(noRangeResult.earnedPoints, 25);
+assert.equal(noRangeResult.possiblePoints, 25);
+assert.equal(noRangeResult.score, 100);
+assert.equal(noRangeResult.scoreBreakdown.length, 1);
+
+// Test 14: Budget-only searches remain unscored
+const budgetOnlyRangeResult = scoreWatch(priceRangeWatch, { maxPrice: 6000 });
+
+assert.equal(budgetOnlyRangeResult.score, null);
+assert.equal(budgetOnlyRangeResult.possiblePoints, 0);
+assert.equal(budgetOnlyRangeResult.scoreBreakdown.length, 0);
+
+// Test 15: Price range ranking prioritizes closer matches
+const pricePreferenceRanked = rankWatches(
+  [
+    { ...priceRangeWatch, _id: "far", priceMedian: 1000 },
+    { ...priceRangeWatch, _id: "partial", priceMedian: 2500 },
+    { ...priceRangeWatch, _id: "full", priceMedian: 5000 },
+  ],
+  priceRangePreferences,
+);
+
+assert.deepEqual(
+  pricePreferenceRanked.map((result) => result.score),
+  [100, 50, 0],
+);
+
+console.log("All preferred price range tests passed!");

@@ -718,3 +718,165 @@
 .budget-only-explanation {
   margin-top: 16px;
 }
+
+/* ========================================
+   Phase 4.6.4 — Preferred Price Range
+   ======================================== */
+
+/* Preferred Price Range Form */
+
+.preferred-price-section {
+  margin: 8px 0 20px;
+  padding: 16px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 10px;
+  background: rgba(128, 128, 128, 0.04);
+}
+
+.preferred-price-section h3 {
+  margin: 0 0 16px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.preferred-price-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.preferred-price-inputs .preference-field {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.preferred-price-inputs input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.preferred-price-note {
+  display: block;
+  margin-top: 12px;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  opacity: 0.75;
+}
+
+/* Partially Matched Preferences */
+
+.partial-preference-item {
+  margin-bottom: 10px;
+  padding: 12px;
+  border-left: 3px solid #d99b28;
+  border-radius: 6px;
+  background: rgba(217, 155, 40, 0.08);
+}
+
+.partially-matched-preference {
+  margin: 0 0 6px;
+  color: #b47b16;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.partial-preference-explanation {
+  display: block;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+
+.partial-preference-points {
+  display: block;
+  margin-top: 8px;
+  color: #b47b16;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Partial Match Score Breakdown */
+
+.breakdown-status.partially_matched {
+  color: #b47b16;
+  background: rgba(217, 155, 40, 0.12);
+}
+
+.breakdown-fill.partially_matched {
+  background: #d99b28;
+}
+
+/* Preferred Price Comparison */
+
+.breakdown-price-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  margin: 12px 0;
+  font-size: 0.8rem;
+}
+
+.breakdown-price-details dt {
+  opacity: 0.75;
+}
+
+.breakdown-price-details dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* Price Matching Explanation */
+
+.breakdown-price-note {
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  border-radius: 8px;
+  background: rgba(128, 128, 128, 0.04);
+}
+
+.breakdown-price-note h4 {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.breakdown-price-note p {
+  margin: 6px 0;
+  line-height: 1.6;
+}
+
+/* Dark Mode Readability */
+
+@media (prefers-color-scheme: dark) {
+  .partially-matched-preference,
+  .partial-preference-points,
+  .breakdown-status.partially_matched {
+    color: #e9b949;
+  }
+}
+
+/* Responsive Layout */
+
+@media (max-width: 600px) {
+  .preferred-price-inputs {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .preferred-price-section {
+    padding: 12px;
+  }
+
+  .breakdown-price-details {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .breakdown-price-details dd {
+    text-align: left;
+    margin-bottom: 6px;
+  }
+}

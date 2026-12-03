@@ -1,5 +1,6 @@
 const STATUS_LABELS = {
   matched: "Matched",
+  partially_matched: "Partially matched",
   not_matched: "Not matched",
   unknown: "Information unavailable",
 };
@@ -12,6 +13,14 @@ function formatPrice(value) {
         maximumFractionDigits: 2,
       })
     : "N/A";
+}
+
+function formatPoints(value) {
+  return Number.isFinite(value)
+    ? value.toLocaleString("en-US", {
+        maximumFractionDigits: 2,
+      })
+    : "0";
 }
 
 function ScoreBreakdown({ result }) {
@@ -27,6 +36,10 @@ function ScoreBreakdown({ result }) {
 
   const hasScoredPreferences =
     score != null && possiblePoints > 0 && scoreBreakdown.length > 0;
+
+  const hasPreferredPriceRange = scoreBreakdown.some(
+    (item) => item.criterion === "Preferred price range",
+  );
 
   if (!hasScoredPreferences && !isWithinBudget) {
     return null;
@@ -69,49 +82,101 @@ function ScoreBreakdown({ result }) {
               <strong>{score}% Match</strong>
 
               <span>
-                {earnedPoints}/{possiblePoints} points
+                {formatPoints(earnedPoints)}/{formatPoints(possiblePoints)}{" "}
+                points
               </span>
             </div>
 
-            {scoreBreakdown.map((item) => (
-              <div className="breakdown-criterion" key={item.criterion}>
-                <div className="breakdown-header">
-                  <strong>{item.criterion}</strong>
+            {/* Individual Preference Criteria */}
+            {scoreBreakdown.map((item) => {
+              const percentage =
+                item.possiblePoints > 0
+                  ? Math.min(
+                      100,
+                      Math.max(
+                        0,
+                        (item.earnedPoints / item.possiblePoints) * 100,
+                      ),
+                    )
+                  : 0;
 
-                  <span>
-                    {item.earnedPoints}/{item.possiblePoints} pts
-                  </span>
-                </div>
+              const isPriceRange = item.criterion === "Preferred price range";
 
-                <div
-                  className="breakdown-track"
-                  role="progressbar"
-                  aria-label={`${item.criterion} score`}
-                  aria-valuenow={item.earnedPoints}
-                  aria-valuemin={0}
-                  aria-valuemax={item.possiblePoints}
-                >
+              return (
+                <div className="breakdown-criterion" key={item.criterion}>
+                  <div className="breakdown-header">
+                    <strong>{item.criterion}</strong>
+
+                    <span>
+                      {formatPoints(item.earnedPoints)}/
+                      {formatPoints(item.possiblePoints)} pts
+                    </span>
+                  </div>
+
+                  {/* Preferred and Actual Prices */}
+                  {isPriceRange && (
+                    <dl className="breakdown-price-details">
+                      <dt>Preferred range</dt>
+                      <dd>{item.preference}</dd>
+
+                      <dt>Historical median</dt>
+                      <dd>
+                        {item.actualValues?.length > 0
+                          ? item.actualValues.join(", ")
+                          : "Unavailable"}
+                      </dd>
+                    </dl>
+                  )}
+
+                  {/* Individual Criterion Progress */}
                   <div
-                    className="breakdown-fill"
-                    style={{
-                      width: `${
-                        (item.earnedPoints / item.possiblePoints) * 100
-                      }%`,
-                    }}
-                  />
+                    className="breakdown-track"
+                    role="progressbar"
+                    aria-label={`${item.criterion} score`}
+                    aria-valuenow={item.earnedPoints}
+                    aria-valuemin={0}
+                    aria-valuemax={item.possiblePoints}
+                  >
+                    <div
+                      className={`breakdown-fill ${item.status}`}
+                      style={{
+                        width: `${percentage}%`,
+                      }}
+                    />
+                  </div>
+
+                  {/* Preference Match Status */}
+                  <span className={`breakdown-status ${item.status}`}>
+                    {STATUS_LABELS[item.status] || "Status unavailable"}
+                  </span>
+
+                  <p>{item.explanation}</p>
                 </div>
+              );
+            })}
 
-                <span className={`breakdown-status ${item.status}`}>
-                  {STATUS_LABELS[item.status]}
-                </span>
+            {/* Preferred Price Range Explanation */}
+            {hasPreferredPriceRange && (
+              <div className="breakdown-price-note">
+                <h4>How Price Matching Works</h4>
 
-                <p>{item.explanation}</p>
+                <p className="data-note">
+                  Watches within your preferred price range receive full
+                  price-matching points. Watches outside the range receive fewer
+                  points as their historical median price moves farther away.
+                </p>
+
+                <p className="data-note">
+                  Watches outside your preferred range remain eligible unless
+                  they exceed your maximum budget.
+                </p>
               </div>
-            ))}
+            )}
 
+            {/* Scoring Transparency */}
             <p className="data-note">
               Only selected preferences contribute to your match score. Missing
-              specifications receive no matching points.
+              preference information receives no matching points.
             </p>
 
             <p className="data-note">

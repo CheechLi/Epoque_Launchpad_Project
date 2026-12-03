@@ -21,13 +21,23 @@ function RecommendationCard({ result, rank }) {
     watch,
     score,
     matchedPreferences = [],
+    partiallyMatchedPreferences = [],
     unmatchedPreferences = [],
     unknownPreferences = [],
+    scoreBreakdown = [],
     budgetStatus = null,
   } = result;
 
+  // Separate confirmed mismatches from missing data
   const confirmedMismatches = unmatchedPreferences.filter(
-    (preference) => !unknownPreferences.includes(preference),
+    (preference) =>
+      !unknownPreferences.includes(preference) &&
+      !partiallyMatchedPreferences.includes(preference),
+  );
+
+  // Retrieve detailed partial-match explanations
+  const partialMatchDetails = scoreBreakdown.filter(
+    (criterion) => criterion.status === "partially_matched",
   );
 
   const isWithinBudget = budgetStatus?.status === "within_budget";
@@ -103,6 +113,7 @@ function RecommendationCard({ result, rank }) {
         </div>
       )}
 
+      {/* Historical Pricing Data Indicator */}
       <PricingDataIndicator sampleCount={watch.sampleCount} />
 
       {/* Technical Specifications */}
@@ -127,6 +138,39 @@ function RecommendationCard({ result, rank }) {
               ✓ {preference}
             </p>
           ))}
+        </div>
+      )}
+
+      {/* Partially Matched Preferences */}
+      {partiallyMatchedPreferences.length > 0 && (
+        <div className="preference-matches">
+          <h4>Partially Matched Preferences</h4>
+
+          {partiallyMatchedPreferences.map((preference) => {
+            const detail = partialMatchDetails.find(
+              (criterion) =>
+                `${criterion.criterion}: ${criterion.preference}` ===
+                preference,
+            );
+
+            return (
+              <div className="partial-preference-item" key={preference}>
+                <p className="partially-matched-preference">◐ {preference}</p>
+
+                {detail && (
+                  <>
+                    <small className="partial-preference-explanation">
+                      {detail.explanation}
+                    </small>
+
+                    <small className="partial-preference-points">
+                      {detail.earnedPoints} / {detail.possiblePoints} points
+                    </small>
+                  </>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
 

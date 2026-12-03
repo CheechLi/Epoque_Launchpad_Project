@@ -1,13 +1,17 @@
 const express = require("express");
 const Watch = require("../models/Watch");
+
 const {
   rankWatches,
   diversifyRecommendations,
+  validatePreferredPriceRange,
 } = require("../services/recommendationService");
+
 const router = express.Router();
 
 router.post("/", async (req, res) => {
   try {
+    // Validate request body
     if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
       return res.status(400).json({
         message: "Invalid request body",
@@ -16,6 +20,8 @@ router.post("/", async (req, res) => {
 
     const {
       maxPrice,
+      preferredMinPrice,
+      preferredMaxPrice,
       brand = "",
       movement = "",
       caseMaterial = "",
@@ -30,6 +36,21 @@ router.post("/", async (req, res) => {
     ) {
       return res.status(400).json({
         message: "Invalid maximum budget",
+      });
+    }
+
+    // Validate preferred price range
+    let preferredRange;
+
+    try {
+      preferredRange = validatePreferredPriceRange({
+        maxPrice,
+        preferredMinPrice,
+        preferredMaxPrice,
+      });
+    } catch (error) {
+      return res.status(400).json({
+        message: error.message,
       });
     }
 
@@ -56,6 +77,7 @@ router.post("/", async (req, res) => {
     // Require at least one preference
     const hasPreferences =
       maxPrice !== undefined ||
+      preferredRange !== null ||
       textPreferences.some((value) => value.trim().length > 0);
 
     if (!hasPreferences) {
@@ -64,8 +86,11 @@ router.post("/", async (req, res) => {
       });
     }
 
+    // Build validated preferences
     const preferences = {
       maxPrice,
+      preferredMinPrice,
+      preferredMaxPrice,
       brand: brand.trim(),
       movement: movement.trim(),
       caseMaterial: caseMaterial.trim(),
@@ -87,9 +112,10 @@ router.post("/", async (req, res) => {
     // Score and rank watches
     const ranked = rankWatches(watches, preferences);
 
-    // Return the highest-ranked recommendations
+    // Promote model diversity
     const recommendations = diversifyRecommendations(ranked, limit);
 
+    // Return personalized recommendations
     res.json({
       preferences,
       totalEligible: ranked.length,
