@@ -6,6 +6,8 @@ import {
   useLocation,
 } from "react-router-dom";
 
+import Layout from "./components/layout/Layout";
+import Home from "./pages/Home";
 import Explore from "./pages/Explore";
 import WatchDetail from "./pages/WatchDetail";
 import Recommend from "./pages/Recommend";
@@ -16,7 +18,7 @@ function AppRoutes() {
 
   return (
     <>
-      <div hidden={location.pathname !== "/"}>
+      <div hidden={location.pathname !== "/explore"}>
         <Explore />
       </div>
 
@@ -25,21 +27,21 @@ function AppRoutes() {
       </div>
 
       <Routes>
-        <Route path="/" element={null} />
+        <Route path="/" element={<Home />} />
+
+        <Route path="/explore" element={null} />
 
         <Route path="/recommend" element={null} />
 
-        <Route
-          path="/watches/:id"
-          element={<WatchDetail />}
-        />
+        <Route path="/watches/:id" element={<WatchDetail />} />
 
         <Route
           path="*"
           element={
             <main className="container">
               <h1>Page Not Found</h1>
-              <Link to="/">Back to Explore</Link>
+              <p>The page you are looking for could not be found.</p>
+              <Link to="/explore">Back to Home</Link>
             </main>
           }
         />
@@ -51,7 +53,9 @@ function AppRoutes() {
 function App() {
   return (
     <BrowserRouter>
-      <AppRoutes />
+      <Layout>
+        <AppRoutes />
+      </Layout>
     </BrowserRouter>
   );
 }

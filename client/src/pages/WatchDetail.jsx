@@ -1,6 +1,6 @@
 import PriceDistribution from "../components/PriceDistribution";
 import { useEffect, useState } from "react";
-import {Link, useParams, useLocation,} from "react-router-dom";
+import { Link, useParams, useLocation } from "react-router-dom";
 
 const API_URL = "http://localhost:5001/api/watches";
 
@@ -15,9 +15,7 @@ function formatPrice(value) {
 }
 
 function formatList(values) {
-  return Array.isArray(values) && values.length > 0
-    ? values.join(", ")
-    : "N/A";
+  return Array.isArray(values) && values.length > 0 ? values.join(", ") : "N/A";
 }
 
 function WatchDetail() {
@@ -39,16 +37,13 @@ function WatchDetail() {
       setWatch(null);
 
       try {
-        const response = await fetch(
-          `${API_URL}/${id}`,
-          { signal: controller.signal }
-        );
+        const response = await fetch(`${API_URL}/${id}`, {
+          signal: controller.signal,
+        });
 
         if (!response.ok) {
           const data = await response.json();
-          throw new Error(
-            data.message || "Failed to retrieve watch"
-          );
+          throw new Error(data.message || "Failed to retrieve watch");
         }
 
         const data = await response.json();
@@ -78,10 +73,10 @@ function WatchDetail() {
       <p>Discover your time.</p>
 
       <Link
-      to={fromRecommendations ? "/recommend" : "/"}
-      className="back-link"
+        to={fromRecommendations ? "/recommend" : "/explore"}
+        className="back-link"
       >
-      {fromRecommendations
+        {fromRecommendations
           ? "← Back to Recommendations"
           : "← Back to Explore"}
       </Link>
@@ -99,9 +94,7 @@ function WatchDetail() {
         <div className="watch-detail">
           {/* Watch Header */}
           <header className="detail-header">
-            <h2>
-              {watch.name || `${watch.brand} ${watch.model}`}
-            </h2>
+            <h2>{watch.name || `${watch.brand} ${watch.model}`}</h2>
 
             <p>Reference: {watch.reference}</p>
           </header>
@@ -114,18 +107,14 @@ function WatchDetail() {
               alt={`${watch.brand} ${watch.model}`}
             />
           ) : (
-            <div className="detail-image-placeholder">
-              Image unavailable
-            </div>
+            <div className="detail-image-placeholder">Image unavailable</div>
           )}
 
           {/* Historical Pricing */}
           <section className="detail-section">
             <h3>Historical Pricing</h3>
 
-            <div className="median-price">
-              {formatPrice(watch.priceMedian)}
-            </div>
+            <div className="median-price">{formatPrice(watch.priceMedian)}</div>
 
             <p>Historical Median Price</p>
             <PriceDistribution watch={watch} />
@@ -152,22 +141,19 @@ function WatchDetail() {
               </div>
             </div>
 
-            <p>
-              Source Sample Count: {watch.sampleCount ?? "N/A"}
-            </p>
+            <p>Source Sample Count: {watch.sampleCount ?? "N/A"}</p>
 
             <p className="data-note">
-              Prices are derived from historical source data
-              and do not represent live market quotations.
+              Prices are derived from historical source data and do not
+              represent live market quotations.
             </p>
 
-            {Number.isFinite(watch.sampleCount) &&
-              watch.sampleCount < 10 && (
-                <p className="data-note">
-                  Limited sample size. Pricing estimates
-                  should be interpreted with caution.
-                </p>
-              )}
+            {Number.isFinite(watch.sampleCount) && watch.sampleCount < 10 && (
+              <p className="data-note">
+                Limited sample size. Pricing estimates should be interpreted
+                with caution.
+              </p>
+            )}
           </section>
 
           {/* Watch Specifications */}
@@ -194,11 +180,7 @@ function WatchDetail() {
               <dd>{formatList(watch.braceletMaterials)}</dd>
 
               <dt>Reported Sizes</dt>
-              <dd>
-                {formatList(
-                  watch.sizes?.map((size) => `${size} mm`)
-                )}
-              </dd>
+              <dd>{formatList(watch.sizes?.map((size) => `${size} mm`))}</dd>
 
               <dt>Reported Conditions</dt>
               <dd>{formatList(watch.conditions)}</dd>
@@ -208,8 +190,7 @@ function WatchDetail() {
 
               <dt>Observed Year Range</dt>
               <dd>
-                {watch.yearMin != null &&
-                watch.yearMax != null
+                {watch.yearMin != null && watch.yearMax != null
                   ? watch.yearMin === watch.yearMax
                     ? watch.yearMin
                     : `${watch.yearMin}–${watch.yearMax}`
@@ -218,8 +199,8 @@ function WatchDetail() {
             </dl>
 
             <p className="data-note">
-              Reported sizes may include different watch
-              dimensions and are not necessarily case diameters.
+              Reported sizes may include different watch dimensions and are not
+              necessarily case diameters.
             </p>
           </section>
 

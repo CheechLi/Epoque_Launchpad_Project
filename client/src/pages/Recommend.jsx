@@ -217,7 +217,7 @@ function Recommend() {
       <h1>Époque</h1>
       <p>Discover your time.</p>
 
-      <Link to="/" className="back-link">
+      <Link to="/explore" className="back-link">
         ← Back to Explore
       </Link>
 

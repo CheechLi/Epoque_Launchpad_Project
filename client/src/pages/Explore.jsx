@@ -27,7 +27,8 @@ function Explore() {
   const [caseMaterialsError, setCaseMaterialsError] = useState("");
   const [braceletMaterials, setBraceletMaterials] = useState([]);
   const [selectedBraceletMaterial, setSelectedBraceletMaterial] = useState("");
-  const [braceletMaterialsLoading, setBraceletMaterialsLoading] = useState(true);
+  const [braceletMaterialsLoading, setBraceletMaterialsLoading] =
+    useState(true);
   const [braceletMaterialsError, setBraceletMaterialsError] = useState("");
   const [page, setPage] = useState(1);
 
@@ -47,10 +48,9 @@ function Explore() {
 
     async function fetchBrands() {
       try {
-        const response = await fetch(
-          `${API_URL}/meta/brands`,
-          { signal: controller.signal }
-        );
+        const response = await fetch(`${API_URL}/meta/brands`, {
+          signal: controller.signal,
+        });
 
         if (!response.ok) {
           throw new Error("Failed to fetch brands");
@@ -80,10 +80,9 @@ function Explore() {
       setMovementsError("");
 
       try {
-        const response = await fetch(
-          `${API_URL}/meta/movements`,
-          { signal: controller.signal }
-        );
+        const response = await fetch(`${API_URL}/meta/movements`, {
+          signal: controller.signal,
+        });
 
         if (!response.ok) {
           throw new Error("Failed to fetch movements");
@@ -120,10 +119,9 @@ function Explore() {
       setCaseMaterialsError("");
 
       try {
-        const response = await fetch(
-          `${API_URL}/meta/case-materials`,
-          { signal: controller.signal }
-        );
+        const response = await fetch(`${API_URL}/meta/case-materials`, {
+          signal: controller.signal,
+        });
 
         if (!response.ok) {
           throw new Error("Failed to fetch case materials");
@@ -160,10 +158,9 @@ function Explore() {
       setBraceletMaterialsError("");
 
       try {
-        const response = await fetch(
-          `${API_URL}/meta/bracelet-materials`,
-          { signal: controller.signal }
-        );
+        const response = await fetch(`${API_URL}/meta/bracelet-materials`, {
+          signal: controller.signal,
+        });
 
         if (!response.ok) {
           throw new Error("Failed to fetch bracelet materials");
@@ -213,7 +210,7 @@ function Explore() {
 
         const response = await fetch(
           `${API_URL}/meta/models?${params.toString()}`,
-          { signal: controller.signal }
+          { signal: controller.signal },
         );
 
         if (!response.ok) {
@@ -285,10 +282,9 @@ function Explore() {
           params.set("maxPrice", maxPrice);
         }
 
-        const response = await fetch(
-          `${API_URL}?${params.toString()}`,
-          { signal: controller.signal }
-        );
+        const response = await fetch(`${API_URL}?${params.toString()}`, {
+          signal: controller.signal,
+        });
 
         if (!response.ok) {
           throw new Error("Failed to fetch watches");
@@ -329,10 +325,7 @@ function Explore() {
       <h1>Époque</h1>
       <p>Discover your time.</p>
 
-      <Link
-        to="/recommend"
-        className="recommendation-link"
-      >
+      <Link to="/recommend" className="recommendation-link">
         Find My Perfect Watch →
       </Link>
 
@@ -372,11 +365,7 @@ function Explore() {
         {/* Model Filter */}
         <select
           value={selectedModel}
-          disabled={
-            !selectedBrand ||
-            modelsLoading ||
-            Boolean(modelsError)
-          }
+          disabled={!selectedBrand || modelsLoading || Boolean(modelsError)}
           onChange={(e) => {
             setSelectedModel(e.target.value);
             setPage(1);
@@ -386,10 +375,10 @@ function Explore() {
             {!selectedBrand
               ? "Select a brand first"
               : modelsLoading
-              ? "Loading models..."
-              : modelsError
-              ? "Unable to load models"
-              : "All Models"}
+                ? "Loading models..."
+                : modelsError
+                  ? "Unable to load models"
+                  : "All Models"}
           </option>
 
           {models.map((model) => (
@@ -413,8 +402,8 @@ function Explore() {
             {movementsLoading
               ? "Loading movements..."
               : movementsError
-              ? "Unable to load movements"
-              : "All Movements"}
+                ? "Unable to load movements"
+                : "All Movements"}
           </option>
 
           {movements.map((movement) => (
@@ -428,9 +417,7 @@ function Explore() {
         <select
           value={selectedCaseMaterial}
           aria-label="Filter by case material"
-          disabled={
-            caseMaterialsLoading || Boolean(caseMaterialsError)
-          }
+          disabled={caseMaterialsLoading || Boolean(caseMaterialsError)}
           onChange={(e) => {
             setSelectedCaseMaterial(e.target.value);
             setPage(1);
@@ -440,8 +427,8 @@ function Explore() {
             {caseMaterialsLoading
               ? "Loading case materials..."
               : caseMaterialsError
-              ? "Unable to load case materials"
-              : "All Case Materials"}
+                ? "Unable to load case materials"
+                : "All Case Materials"}
           </option>
 
           {caseMaterials.map((material) => (
@@ -455,10 +442,7 @@ function Explore() {
         <select
           value={selectedBraceletMaterial}
           aria-label="Filter by bracelet material"
-          disabled={
-            braceletMaterialsLoading ||
-            Boolean(braceletMaterialsError)
-          }
+          disabled={braceletMaterialsLoading || Boolean(braceletMaterialsError)}
           onChange={(e) => {
             setSelectedBraceletMaterial(e.target.value);
             setPage(1);
@@ -468,8 +452,8 @@ function Explore() {
             {braceletMaterialsLoading
               ? "Loading bracelet materials..."
               : braceletMaterialsError
-              ? "Unable to load bracelet materials"
-              : "All Bracelet Materials"}
+                ? "Unable to load bracelet materials"
+                : "All Bracelet Materials"}
           </option>
 
           {braceletMaterials.map((material) => (
@@ -536,13 +520,9 @@ function Explore() {
         <p>Error loading case materials: {caseMaterialsError}</p>
       )}
 
-      {movementsError && (
-        <p>Error loading movements: {movementsError}</p>
-      )}
+      {movementsError && <p>Error loading movements: {movementsError}</p>}
 
-      {modelsError && (
-        <p>Error loading models: {modelsError}</p>
-      )}
+      {modelsError && <p>Error loading models: {modelsError}</p>}
 
       {loading && <p>Loading watches...</p>}
       {error && <p>Error: {error}</p>}
@@ -550,20 +530,14 @@ function Explore() {
       {!loading && !error && (
         <>
           <p>
-            Showing {watches.length} of{" "}
-            {pagination.total} matching watches
+            Showing {watches.length} of {pagination.total} matching watches
           </p>
 
-          {watches.length === 0 && (
-            <p>No watches match your filters.</p>
-          )}
+          {watches.length === 0 && <p>No watches match your filters.</p>}
 
           <div className="watch-grid">
             {watches.map((watch) => (
-              <article
-                className="watch-card"
-                key={watch._id}
-              >
+              <article className="watch-card" key={watch._id}>
                 <h3>
                   {watch.brand} {watch.model}
                 </h3>
@@ -577,15 +551,9 @@ function Explore() {
                     : "N/A"}
                 </p>
 
-                <p>
-                  Movement:{" "}
-                  {watch.movements?.join(", ") || "N/A"}
-                </p>
+                <p>Movement: {watch.movements?.join(", ") || "N/A"}</p>
 
-                <p>
-                  Case Material:{" "}
-                  {watch.caseMaterials?.join(", ") || "N/A"}
-                </p>
+                <p>Case Material: {watch.caseMaterials?.join(", ") || "N/A"}</p>
 
                 <p>
                   Bracelet Material:{" "}
@@ -604,10 +572,7 @@ function Explore() {
 
           {pagination.totalPages > 1 && (
             <div className="pagination-controls">
-              <button
-                disabled={page === 1}
-                onClick={() => setPage(page - 1)}
-              >
+              <button disabled={page === 1} onClick={() => setPage(page - 1)}>
                 Previous
               </button>
 
