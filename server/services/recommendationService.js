@@ -161,24 +161,59 @@ function scoreWatch(watch, preferences = {}) {
 }
 
 // Rank eligible watches by recommendation score
+// Rank eligible watches by recommendation quality
 function rankWatches(watches, preferences = {}) {
   return watches
     .map((watch) => scoreWatch(watch, preferences))
     .filter((result) => result !== null)
-    .sort(
-      (a, b) =>
-        (b.score ?? 0) - (a.score ?? 0) ||
-        (a.watch.priceMedian ?? Infinity) - (b.watch.priceMedian ?? Infinity) ||
-        String(a.watch._id ?? "").localeCompare(String(b.watch._id ?? "")),
-    );
-}
+    .sort((a, b) => {
+      // Priority 1: Higher preference match score
+      const scoreDifference = (b.score ?? 0) - (a.score ?? 0);
 
-module.exports = {
-  WEIGHTS,
-  scoreWatch,
-  rankWatches,
-  diversifyRecommendations,
-};
+      if (scoreDifference !== 0) {
+        return scoreDifference;
+      }
+
+      // Priority 2: Fewer unknown specifications
+      const unknownDifference =
+        a.unknownPreferences.length - b.unknownPreferences.length;
+
+      if (unknownDifference !== 0) {
+        return unknownDifference;
+      }
+
+      // Priority 3: Larger historical sample count
+      const sampleA =
+        Number.isFinite(a.watch.sampleCount) && a.watch.sampleCount > 0
+          ? a.watch.sampleCount
+          : 0;
+
+      const sampleB =
+        Number.isFinite(b.watch.sampleCount) && b.watch.sampleCount > 0
+          ? b.watch.sampleCount
+          : 0;
+
+      if (sampleA !== sampleB) {
+        return sampleB - sampleA;
+      }
+
+      // Priority 4: Lower historical median price
+      const priceA = Number.isFinite(a.watch.priceMedian)
+        ? a.watch.priceMedian
+        : Infinity;
+
+      const priceB = Number.isFinite(b.watch.priceMedian)
+        ? b.watch.priceMedian
+        : Infinity;
+
+      if (priceA !== priceB) {
+        return priceA - priceB;
+      }
+
+      // Priority 5: Deterministic ordering
+      return String(a.watch._id ?? "").localeCompare(String(b.watch._id ?? ""));
+    });
+}
 
 function diversifyRecommendations(rankedWatches, limit = 10) {
   const selected = [];
@@ -226,3 +261,10 @@ function diversifyRecommendations(rankedWatches, limit = 10) {
 
   return selected;
 }
+
+module.exports = {
+  WEIGHTS,
+  scoreWatch,
+  rankWatches,
+  diversifyRecommendations,
+};

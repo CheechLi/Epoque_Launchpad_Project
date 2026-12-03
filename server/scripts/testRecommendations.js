@@ -302,3 +302,170 @@ assert.equal(budgetDiversified.length, 2);
 assert.ok(budgetDiversified.every((result) => result.score === null));
 
 console.log("All budget refinement tests passed!");
+
+// ========================================
+// Intelligent tie-breaking tests
+// ========================================
+
+const tieBreakingWatches = [
+  {
+    _id: "watch-a",
+    brand: "Omega",
+    model: "Geneve",
+    priceMedian: 790,
+    sampleCount: 2,
+    movements: ["Automatic"],
+  },
+  {
+    _id: "watch-b",
+    brand: "Omega",
+    model: "Seamaster",
+    priceMedian: 1200,
+    sampleCount: 12,
+    movements: ["Automatic"],
+  },
+  {
+    _id: "watch-c",
+    brand: "Omega",
+    model: "Speedmaster",
+    priceMedian: 3500,
+    sampleCount: 48,
+    movements: ["Automatic"],
+  },
+  {
+    _id: "watch-d",
+    brand: "Omega",
+    model: "Aqua Terra",
+    priceMedian: 5929,
+    sampleCount: 77,
+    movements: ["Automatic"],
+  },
+];
+
+// Test 1: Larger sample counts rank higher
+const sampleRanked = rankWatches(tieBreakingWatches, {
+  brand: "Omega",
+});
+
+assert.deepEqual(
+  sampleRanked.map((result) => result.watch.sampleCount),
+  [77, 48, 12, 2],
+);
+
+// Test 2: Higher match scores take priority
+const scoreRanked = rankWatches(
+  [
+    {
+      ...tieBreakingWatches[0],
+      brand: "Omega",
+      sampleCount: 1,
+    },
+    {
+      ...tieBreakingWatches[1],
+      brand: "Rolex",
+      sampleCount: 1000,
+    },
+  ],
+  { brand: "Omega" },
+);
+
+assert.equal(scoreRanked[0].watch.brand, "Omega");
+assert.equal(scoreRanked[0].score, 100);
+
+// Test 3: Fewer unknown specifications rank higher
+const unknownRanked = rankWatches(
+  [
+    {
+      ...tieBreakingWatches[0],
+      movements: [],
+      sampleCount: 100,
+    },
+    {
+      ...tieBreakingWatches[1],
+      movements: ["Quartz"],
+      sampleCount: 10,
+    },
+  ],
+  { movement: "Automatic" },
+);
+
+assert.equal(unknownRanked[0].watch._id, "watch-b");
+assert.equal(unknownRanked[0].unknownPreferences.length, 0);
+
+// Test 4: Lower price breaks equal sample counts
+const priceRanked = rankWatches(
+  [
+    {
+      ...tieBreakingWatches[0],
+      sampleCount: 50,
+    },
+    {
+      ...tieBreakingWatches[1],
+      sampleCount: 50,
+    },
+  ],
+  { brand: "Omega" },
+);
+
+assert.equal(priceRanked[0].watch.priceMedian, 790);
+
+// Test 5: Unique IDs provide deterministic ordering
+const idRanked = rankWatches(
+  [
+    {
+      ...tieBreakingWatches[0],
+      _id: "watch-z",
+    },
+    {
+      ...tieBreakingWatches[0],
+      _id: "watch-a",
+    },
+  ],
+  { brand: "Omega" },
+);
+
+assert.equal(idRanked[0].watch._id, "watch-a");
+
+// Test 6: Missing or invalid sample counts are handled
+const missingSampleRanked = rankWatches(
+  [
+    { ...tieBreakingWatches[0], sampleCount: undefined },
+    { ...tieBreakingWatches[1], sampleCount: -1 },
+    { ...tieBreakingWatches[2], sampleCount: NaN },
+    { ...tieBreakingWatches[3], sampleCount: 77 },
+  ],
+  { brand: "Omega" },
+);
+
+assert.equal(missingSampleRanked[0].watch.sampleCount, 77);
+assert.equal(missingSampleRanked.length, 4);
+
+// Test 7: Budget remains a strict constraint
+const constrainedRanked = rankWatches(tieBreakingWatches, {
+  maxPrice: 2000,
+  brand: "Omega",
+});
+
+assert.equal(constrainedRanked.length, 2);
+assert.equal(constrainedRanked[0].watch.model, "Seamaster");
+
+assert.ok(
+  constrainedRanked.every((result) => result.watch.priceMedian <= 2000),
+);
+
+// Test 8: Budget-only searches support tie-breaking
+const budgetOnlyRanked = rankWatches(tieBreakingWatches, { maxPrice: 6000 });
+
+assert.equal(budgetOnlyRanked[0].watch.sampleCount, 77);
+
+assert.ok(budgetOnlyRanked.every((result) => result.score === null));
+
+// Test 9: Diversity preserves refined ranking
+const refinedDiversified = diversifyRecommendations(sampleRanked, 3);
+
+assert.deepEqual(
+  refinedDiversified.map((result) => result.watch.sampleCount),
+  [77, 48, 12],
+);
+
+console.log("All tie-breaking tests passed!");
