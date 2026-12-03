@@ -329,6 +329,13 @@ function Explore() {
       <h1>Époque</h1>
       <p>Discover your time.</p>
 
+      <Link
+        to="/recommend"
+        className="recommendation-link"
+      >
+        Find My Perfect Watch →
+      </Link>
+
       <h2>Explore Watches</h2>
 
       <section className="filters">

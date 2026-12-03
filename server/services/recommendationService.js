@@ -1,0 +1,209 @@
+const WEIGHTS = {
+  budget: 35,
+  brand: 25,
+  movement: 20,
+  caseMaterial: 10,
+  braceletMaterial: 10,
+};
+
+// Normalize strings for consistent comparisons
+function normalize(value) {
+  return typeof value === "string"
+    ? value.trim().toLowerCase()
+    : "";
+}
+
+// Retrieve usable specification values
+function getAvailableValues(values) {
+  const candidates = Array.isArray(values)
+    ? values
+    : [values];
+
+  return candidates.filter(
+    (value) => normalize(value) !== ""
+  );
+}
+
+// Evaluate an individual preference
+function evaluatePreference(values, preference) {
+  const availableValues = getAvailableValues(values);
+
+  if (availableValues.length === 0) {
+    return "unknown";
+  }
+
+  const matched = availableValues.some(
+    (value) => normalize(value) === normalize(preference)
+  );
+
+  return matched ? "matched" : "not_matched";
+}
+
+// Calculate an individual watch's recommendation score
+function scoreWatch(watch, preferences = {}) {
+  let earnedPoints = 0;
+  let possiblePoints = 0;
+
+  const matchedPreferences = [];
+  const unmatchedPreferences = [];
+  const unknownPreferences = [];
+  const scoreBreakdown = [];
+
+  // Budget is a strict eligibility requirement
+  if (
+    preferences.maxPrice !== undefined &&
+    preferences.maxPrice !== null
+  ) {
+    if (
+      !Number.isFinite(preferences.maxPrice) ||
+      preferences.maxPrice < 0
+    ) {
+      throw new Error("Invalid maximum budget");
+    }
+
+    if (
+      !Number.isFinite(watch.priceMedian) ||
+      watch.priceMedian < 0 ||
+      watch.priceMedian > preferences.maxPrice
+    ) {
+      return null;
+    }
+
+    possiblePoints += WEIGHTS.budget;
+    earnedPoints += WEIGHTS.budget;
+
+    matchedPreferences.push("Within budget");
+
+    scoreBreakdown.push({
+      criterion: "Budget",
+      preference: preferences.maxPrice,
+      actualValues: [watch.priceMedian],
+      status: "matched",
+      earnedPoints: WEIGHTS.budget,
+      possiblePoints: WEIGHTS.budget,
+      explanation:
+        "The historical median price is within your budget.",
+    });
+  }
+
+  const criteria = [
+    {
+      preference: preferences.brand,
+      values: watch.brand,
+      weight: WEIGHTS.brand,
+      label: "Brand",
+    },
+    {
+      preference: preferences.movement,
+      values: watch.movements,
+      weight: WEIGHTS.movement,
+      label: "Movement",
+    },
+    {
+      preference: preferences.caseMaterial,
+      values: watch.caseMaterials,
+      weight: WEIGHTS.caseMaterial,
+      label: "Case material",
+    },
+    {
+      preference: preferences.braceletMaterial,
+      values: watch.braceletMaterials,
+      weight: WEIGHTS.braceletMaterial,
+      label: "Bracelet material",
+    },
+  ];
+
+  for (const criterion of criteria) {
+    if (!normalize(criterion.preference)) {
+      continue;
+    }
+
+    possiblePoints += criterion.weight;
+
+    const status = evaluatePreference(
+      criterion.values,
+      criterion.preference
+    );
+
+    const description =
+      `${criterion.label}: ${criterion.preference}`;
+
+    let points = 0;
+    let explanation = "";
+
+    if (status === "matched") {
+      points = criterion.weight;
+      earnedPoints += points;
+
+      matchedPreferences.push(description);
+
+      explanation =
+        `The reported ${criterion.label.toLowerCase()} ` +
+        `includes your preferred ${criterion.preference}.`;
+    } else if (status === "unknown") {
+      unknownPreferences.push(description);
+
+      // Preserve compatibility with existing frontend
+      unmatchedPreferences.push(description);
+
+      explanation =
+        `${criterion.label} information is unavailable.`;
+    } else {
+      unmatchedPreferences.push(description);
+
+      explanation =
+        `The reported ${criterion.label.toLowerCase()} ` +
+        `does not include ${criterion.preference}.`;
+    }
+
+    scoreBreakdown.push({
+      criterion: criterion.label,
+      preference: criterion.preference,
+      actualValues: getAvailableValues(criterion.values),
+      status,
+      earnedPoints: points,
+      possiblePoints: criterion.weight,
+      explanation,
+    });
+  }
+
+  const score =
+    possiblePoints > 0
+      ? Math.round(
+          (earnedPoints / possiblePoints) * 100
+        )
+      : null;
+
+  return {
+    watch,
+    score,
+    earnedPoints,
+    possiblePoints,
+    matchedPreferences,
+    unmatchedPreferences,
+    unknownPreferences,
+    scoreBreakdown,
+  };
+}
+
+// Rank eligible watches by recommendation score
+function rankWatches(watches, preferences = {}) {
+  return watches
+    .map((watch) => scoreWatch(watch, preferences))
+    .filter((result) => result !== null)
+    .sort(
+      (a, b) =>
+        (b.score ?? 0) - (a.score ?? 0) ||
+        (a.watch.priceMedian ?? Infinity) -
+          (b.watch.priceMedian ?? Infinity) ||
+        String(a.watch._id ?? "").localeCompare(
+          String(b.watch._id ?? "")
+        )
+    );
+}
+
+module.exports = {
+  WEIGHTS,
+  scoreWatch,
+  rankWatches,
+};

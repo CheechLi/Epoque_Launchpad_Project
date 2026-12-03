@@ -8,6 +8,7 @@ import {
 
 import Explore from "./pages/Explore";
 import WatchDetail from "./pages/WatchDetail";
+import Recommend from "./pages/Recommend";
 import "./App.css";
 
 function AppRoutes() {
@@ -19,8 +20,14 @@ function AppRoutes() {
         <Explore />
       </div>
 
+      <div hidden={location.pathname !== "/recommend"}>
+        <Recommend />
+      </div>
+
       <Routes>
         <Route path="/" element={null} />
+
+        <Route path="/recommend" element={null} />
 
         <Route
           path="/watches/:id"

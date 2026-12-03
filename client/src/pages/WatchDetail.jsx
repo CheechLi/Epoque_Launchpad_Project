@@ -1,6 +1,6 @@
 import PriceDistribution from "../components/PriceDistribution";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import {Link, useParams, useLocation,} from "react-router-dom";
 
 const API_URL = "http://localhost:5001/api/watches";
 
@@ -22,6 +22,8 @@ function formatList(values) {
 
 function WatchDetail() {
   const { id } = useParams();
+  const location = useLocation();
+  const fromRecommendations = location.state?.from === "/recommend";
 
   const [watch, setWatch] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -75,8 +77,13 @@ function WatchDetail() {
       <h1>Époque</h1>
       <p>Discover your time.</p>
 
-      <Link to="/" className="back-link">
-        ← Back to Explore
+      <Link
+      to={fromRecommendations ? "/recommend" : "/"}
+      className="back-link"
+      >
+      {fromRecommendations
+          ? "← Back to Recommendations"
+          : "← Back to Explore"}
       </Link>
 
       {loading && <p>Loading watch details...</p>}

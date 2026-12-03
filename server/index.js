@@ -1,4 +1,4 @@
-
+const recommendationRoutes = require("./routes/recommendationRoutes");
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
@@ -11,6 +11,7 @@ app.use(express.json());
 const watchRoutes = require("./routes/watchRoutes");
 
 app.use("/api/watches", watchRoutes);
+app.use("/api/recommendations", recommendationRoutes);
 
 // Health check endpoint
 app.get("/api/health", (req, res) => {
