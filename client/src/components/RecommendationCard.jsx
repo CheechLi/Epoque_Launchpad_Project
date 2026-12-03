@@ -1,6 +1,6 @@
+import { Link } from "react-router-dom";
 import ScoreBreakdown from "./ScoreBreakdown";
 import PricingDataIndicator from "./PricingDataIndicator";
-import { Link } from "react-router-dom";
 
 function formatPrice(value) {
   return Number.isFinite(value)
@@ -13,9 +13,7 @@ function formatPrice(value) {
 }
 
 function formatList(values) {
-  return Array.isArray(values) && values.length > 0
-    ? values.join(", ")
-    : "N/A";
+  return Array.isArray(values) && values.length > 0 ? values.join(", ") : "N/A";
 }
 
 function RecommendationCard({ result, rank }) {
@@ -25,24 +23,27 @@ function RecommendationCard({ result, rank }) {
     matchedPreferences = [],
     unmatchedPreferences = [],
     unknownPreferences = [],
+    budgetStatus = null,
   } = result;
 
-  const confirmedMismatches =
-  unmatchedPreferences.filter(
-    (preference) =>
-      !unknownPreferences.includes(preference)
+  const confirmedMismatches = unmatchedPreferences.filter(
+    (preference) => !unknownPreferences.includes(preference),
   );
+
+  const isWithinBudget = budgetStatus?.status === "within_budget";
 
   return (
     <article className="recommendation-card">
       {/* Ranking and Match Score */}
       <div className="recommendation-card-header">
-        <span className="recommendation-rank">
-          #{rank} Recommendation
-        </span>
+        <span className="recommendation-rank">#{rank} Recommendation</span>
 
         <span className="match-score">
-          {score != null ? `${score}% Match` : "N/A"}
+          {score != null
+            ? `${score}% Match`
+            : isWithinBudget
+              ? "Within Budget"
+              : "Not Scored"}
         </span>
       </div>
 
@@ -61,13 +62,9 @@ function RecommendationCard({ result, rank }) {
       )}
 
       {/* Watch Information */}
-      <h3>
-        {watch.name || `${watch.brand} ${watch.model}`}
-      </h3>
+      <h3>{watch.name || `${watch.brand} ${watch.model}`}</h3>
 
-      <p className="recommendation-reference">
-        Reference: {watch.reference}
-      </p>
+      <p className="recommendation-reference">Reference: {watch.reference}</p>
 
       {/* Match Score Visualization */}
       {score != null && (
@@ -79,10 +76,7 @@ function RecommendationCard({ result, rank }) {
           aria-valuemin={0}
           aria-valuemax={100}
         >
-          <div
-            className="match-fill"
-            style={{ width: `${score}%` }}
-          />
+          <div className="match-fill" style={{ width: `${score}%` }} />
         </div>
       )}
 
@@ -92,9 +86,24 @@ function RecommendationCard({ result, rank }) {
         <strong>{formatPrice(watch.priceMedian)}</strong>
       </div>
 
-      <PricingDataIndicator
-        sampleCount={watch.sampleCount}
-      />
+      {/* Budget Eligibility */}
+      {isWithinBudget && (
+        <div className="budget-indicator">
+          <strong>✓ Within Budget</strong>
+
+          <span>Maximum budget: {formatPrice(budgetStatus.maxPrice)}</span>
+
+          <small>
+            {budgetStatus.remainingBudget === 0
+              ? "Exactly at your maximum budget"
+              : `${formatPrice(
+                  budgetStatus.remainingBudget,
+                )} below your maximum budget`}
+          </small>
+        </div>
+      )}
+
+      <PricingDataIndicator sampleCount={watch.sampleCount} />
 
       {/* Technical Specifications */}
       <dl className="recommendation-specifications">
@@ -114,51 +123,49 @@ function RecommendationCard({ result, rank }) {
           <h4>Matched Preferences</h4>
 
           {matchedPreferences.map((preference) => (
-            <p
-              className="matched-preference"
-              key={preference}
-            >
+            <p className="matched-preference" key={preference}>
               ✓ {preference}
             </p>
           ))}
         </div>
       )}
 
-    {/* Confirmed Preference Mismatches */}
-    {confirmedMismatches.length > 0 && (
-    <div className="preference-matches">
-        <h4>Not Matched</h4>
+      {/* Confirmed Preference Mismatches */}
+      {confirmedMismatches.length > 0 && (
+        <div className="preference-matches">
+          <h4>Not Matched</h4>
 
-        {confirmedMismatches.map((preference) => (
-        <p
-            className="unmatched-preference"
-            key={preference}
-        >
-            — {preference}
+          {confirmedMismatches.map((preference) => (
+            <p className="unmatched-preference" key={preference}>
+              — {preference}
+            </p>
+          ))}
+        </div>
+      )}
+
+      {/* Missing Specification Data */}
+      {unknownPreferences.length > 0 && (
+        <div className="preference-matches">
+          <h4>Information Unavailable</h4>
+
+          {unknownPreferences.map((preference) => (
+            <p className="unknown-preference" key={preference}>
+              ? {preference}
+            </p>
+          ))}
+        </div>
+      )}
+
+      {/* Budget-Only Recommendations */}
+      {score == null && isWithinBudget && (
+        <p className="data-note">
+          No additional preferences selected. This watch is recommended based on
+          your maximum budget.
         </p>
-        ))}
-    </div>
-    )}
+      )}
 
-    {/* Missing Specification Data */}
-    {unknownPreferences.length > 0 && (
-    <div className="preference-matches">
-        <h4>Information Unavailable</h4>
-
-        {unknownPreferences.map((preference) => (
-        <p
-            className="unknown-preference"
-            key={preference}
-        >
-            ? {preference}
-        </p>
-        ))}
-    </div>
-    )}
-
-    {/* Detailed Recommendation Explanation */}
-    <ScoreBreakdown result={result} />
-
+      {/* Detailed Recommendation Explanation */}
+      <ScoreBreakdown result={result} />
 
       {/* Watch Detail Navigation */}
       <Link

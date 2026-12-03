@@ -1,4 +1,3 @@
-
 .container {
   max-width: 1200px;
   margin: 0 auto;
@@ -16,10 +15,7 @@
 
 .watch-grid {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(260px, 1fr)
-  );
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 20px;
   margin-top: 24px;
 }
@@ -71,7 +67,6 @@
 .filters button:hover {
   background: #eee;
 }
-
 
 .pagination-controls {
   display: flex;
@@ -399,10 +394,7 @@
 
 .recommendation-grid {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(min(100%, 300px), 1fr)
-  );
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 24px;
 }
 
@@ -667,4 +659,62 @@
 .pricing-data-indicator span,
 .pricing-data-indicator small {
   opacity: 0.75;
+}
+
+/* Budget Eligibility Indicator */
+
+.budget-indicator {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  background: rgba(34, 197, 94, 0.06);
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+.budget-indicator strong {
+  color: #22a65a;
+}
+
+.budget-indicator span,
+.budget-indicator small {
+  opacity: 0.8;
+}
+
+/* Detailed Budget Explanation */
+
+.breakdown-budget {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.breakdown-budget h4,
+.budget-only-explanation h4 {
+  margin: 0 0 10px;
+}
+
+.budget-details {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  margin: 16px 0;
+  font-size: 0.85rem;
+}
+
+.budget-details dt {
+  opacity: 0.75;
+}
+
+.budget-details dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.budget-only-explanation {
+  margin-top: 16px;
 }

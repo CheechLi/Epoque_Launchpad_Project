@@ -1,50 +1,26 @@
 function PriceDistribution({ watch }) {
-  const {
-    priceLow,
-    priceP25,
-    priceMedian,
-    priceP75,
-    priceHigh,
-  } = watch;
+  const { priceLow, priceP25, priceMedian, priceP75, priceHigh } = watch;
 
-  const prices = [
-    priceLow,
-    priceP25,
-    priceMedian,
-    priceP75,
-    priceHigh,
-  ];
+  const prices = [priceLow, priceP25, priceMedian, priceP75, priceHigh];
 
   // Validate historical price statistics
   const validPrices =
-    prices.every(
-      (price) => Number.isFinite(price) && price >= 0
-    ) &&
-    prices.every(
-      (price, index) =>
-        index === 0 || price >= prices[index - 1]
-    );
+    prices.every((price) => Number.isFinite(price) && price >= 0) &&
+    prices.every((price, index) => index === 0 || price >= prices[index - 1]);
 
   if (!validPrices) {
-    return (
-      <p className="data-note">
-        Price distribution unavailable.
-      </p>
-    );
+    return <p className="data-note">Price distribution unavailable.</p>;
   }
 
   const range = priceHigh - priceLow;
 
   if (range === 0) {
     return (
-      <p className="data-note">
-        No variation in reported historical prices.
-      </p>
+      <p className="data-note">No variation in reported historical prices.</p>
     );
   }
 
-  const position = (price) =>
-    ((price - priceLow) / range) * 100;
+  const position = (price) => ((price - priceLow) / range) * 100;
 
   const formatPrice = (price) =>
     price.toLocaleString("en-US", {
@@ -72,9 +48,7 @@ function PriceDistribution({ watch }) {
           className="distribution-iqr"
           style={{
             left: `${position(priceP25)}%`,
-            width: `${
-              position(priceP75) - position(priceP25)
-            }%`,
+            width: `${position(priceP75) - position(priceP25)}%`,
           }}
         />
 

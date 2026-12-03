@@ -1,5 +1,4 @@
 const WEIGHTS = {
-  budget: 35,
   brand: 25,
   movement: 20,
   caseMaterial: 10,
@@ -8,20 +7,14 @@ const WEIGHTS = {
 
 // Normalize strings for consistent comparisons
 function normalize(value) {
-  return typeof value === "string"
-    ? value.trim().toLowerCase()
-    : "";
+  return typeof value === "string" ? value.trim().toLowerCase() : "";
 }
 
 // Retrieve usable specification values
 function getAvailableValues(values) {
-  const candidates = Array.isArray(values)
-    ? values
-    : [values];
+  const candidates = Array.isArray(values) ? values : [values];
 
-  return candidates.filter(
-    (value) => normalize(value) !== ""
-  );
+  return candidates.filter((value) => normalize(value) !== "");
 }
 
 // Evaluate an individual preference
@@ -33,7 +26,7 @@ function evaluatePreference(values, preference) {
   }
 
   const matched = availableValues.some(
-    (value) => normalize(value) === normalize(preference)
+    (value) => normalize(value) === normalize(preference),
   );
 
   return matched ? "matched" : "not_matched";
@@ -50,14 +43,10 @@ function scoreWatch(watch, preferences = {}) {
   const scoreBreakdown = [];
 
   // Budget is a strict eligibility requirement
-  if (
-    preferences.maxPrice !== undefined &&
-    preferences.maxPrice !== null
-  ) {
-    if (
-      !Number.isFinite(preferences.maxPrice) ||
-      preferences.maxPrice < 0
-    ) {
+  let budgetStatus = null;
+
+  if (preferences.maxPrice !== undefined && preferences.maxPrice !== null) {
+    if (!Number.isFinite(preferences.maxPrice) || preferences.maxPrice < 0) {
       throw new Error("Invalid maximum budget");
     }
 
@@ -69,21 +58,12 @@ function scoreWatch(watch, preferences = {}) {
       return null;
     }
 
-    possiblePoints += WEIGHTS.budget;
-    earnedPoints += WEIGHTS.budget;
-
-    matchedPreferences.push("Within budget");
-
-    scoreBreakdown.push({
-      criterion: "Budget",
-      preference: preferences.maxPrice,
-      actualValues: [watch.priceMedian],
-      status: "matched",
-      earnedPoints: WEIGHTS.budget,
-      possiblePoints: WEIGHTS.budget,
-      explanation:
-        "The historical median price is within your budget.",
-    });
+    budgetStatus = {
+      status: "within_budget",
+      maxPrice: preferences.maxPrice,
+      actualPrice: watch.priceMedian,
+      remainingBudget: preferences.maxPrice - watch.priceMedian,
+    };
   }
 
   const criteria = [
@@ -120,13 +100,9 @@ function scoreWatch(watch, preferences = {}) {
 
     possiblePoints += criterion.weight;
 
-    const status = evaluatePreference(
-      criterion.values,
-      criterion.preference
-    );
+    const status = evaluatePreference(criterion.values, criterion.preference);
 
-    const description =
-      `${criterion.label}: ${criterion.preference}`;
+    const description = `${criterion.label}: ${criterion.preference}`;
 
     let points = 0;
     let explanation = "";
@@ -146,8 +122,7 @@ function scoreWatch(watch, preferences = {}) {
       // Preserve compatibility with existing frontend
       unmatchedPreferences.push(description);
 
-      explanation =
-        `${criterion.label} information is unavailable.`;
+      explanation = `${criterion.label} information is unavailable.`;
     } else {
       unmatchedPreferences.push(description);
 
@@ -169,9 +144,7 @@ function scoreWatch(watch, preferences = {}) {
 
   const score =
     possiblePoints > 0
-      ? Math.round(
-          (earnedPoints / possiblePoints) * 100
-        )
+      ? Math.round((earnedPoints / possiblePoints) * 100)
       : null;
 
   return {
@@ -183,6 +156,7 @@ function scoreWatch(watch, preferences = {}) {
     unmatchedPreferences,
     unknownPreferences,
     scoreBreakdown,
+    budgetStatus,
   };
 }
 
@@ -194,11 +168,8 @@ function rankWatches(watches, preferences = {}) {
     .sort(
       (a, b) =>
         (b.score ?? 0) - (a.score ?? 0) ||
-        (a.watch.priceMedian ?? Infinity) -
-          (b.watch.priceMedian ?? Infinity) ||
-        String(a.watch._id ?? "").localeCompare(
-          String(b.watch._id ?? "")
-        )
+        (a.watch.priceMedian ?? Infinity) - (b.watch.priceMedian ?? Infinity) ||
+        String(a.watch._id ?? "").localeCompare(String(b.watch._id ?? "")),
     );
 }
 
@@ -206,4 +177,52 @@ module.exports = {
   WEIGHTS,
   scoreWatch,
   rankWatches,
+  diversifyRecommendations,
 };
+
+function diversifyRecommendations(rankedWatches, limit = 10) {
+  const selected = [];
+  const seenModels = new Set();
+
+  let index = 0;
+
+  while (index < rankedWatches.length && selected.length < limit) {
+    const score = rankedWatches[index].score;
+    const group = [];
+
+    while (
+      index < rankedWatches.length &&
+      rankedWatches[index].score === score
+    ) {
+      group.push(rankedWatches[index]);
+      index++;
+    }
+
+    const deferred = [];
+
+    for (const result of group) {
+      const modelKey = `${normalize(result.watch.brand)}::${normalize(result.watch.model)}`;
+
+      if (seenModels.has(modelKey)) {
+        deferred.push(result);
+      } else {
+        selected.push(result);
+        seenModels.add(modelKey);
+      }
+
+      if (selected.length === limit) {
+        return selected;
+      }
+    }
+
+    for (const result of deferred) {
+      selected.push(result);
+
+      if (selected.length === limit) {
+        return selected;
+      }
+    }
+  }
+
+  return selected;
+}

@@ -1,19 +1,14 @@
 const express = require("express");
 const Watch = require("../models/Watch");
-
 const {
   rankWatches,
+  diversifyRecommendations,
 } = require("../services/recommendationService");
-
 const router = express.Router();
 
 router.post("/", async (req, res) => {
   try {
-    if (
-      !req.body ||
-      typeof req.body !== "object" ||
-      Array.isArray(req.body)
-    ) {
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
       return res.status(400).json({
         message: "Invalid request body",
       });
@@ -39,18 +34,11 @@ router.post("/", async (req, res) => {
     }
 
     // Validate text preferences
-    const textPreferences = [
-      brand,
-      movement,
-      caseMaterial,
-      braceletMaterial,
-    ];
+    const textPreferences = [brand, movement, caseMaterial, braceletMaterial];
 
     if (
       !textPreferences.every(
-        (value) =>
-          typeof value === "string" &&
-          value.length <= 100
+        (value) => typeof value === "string" && value.length <= 100,
       )
     ) {
       return res.status(400).json({
@@ -59,11 +47,7 @@ router.post("/", async (req, res) => {
     }
 
     // Validate recommendation limit
-    if (
-      !Number.isInteger(limit) ||
-      limit < 1 ||
-      limit > 50
-    ) {
+    if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
       return res.status(400).json({
         message: "Limit must be between 1 and 50",
       });
@@ -72,9 +56,7 @@ router.post("/", async (req, res) => {
     // Require at least one preference
     const hasPreferences =
       maxPrice !== undefined ||
-      textPreferences.some(
-        (value) => value.trim().length > 0
-      );
+      textPreferences.some((value) => value.trim().length > 0);
 
     if (!hasPreferences) {
       return res.status(400).json({
@@ -103,13 +85,10 @@ router.post("/", async (req, res) => {
     const watches = await Watch.find(filter).lean();
 
     // Score and rank watches
-    const ranked = rankWatches(
-      watches,
-      preferences
-    );
+    const ranked = rankWatches(watches, preferences);
 
     // Return the highest-ranked recommendations
-    const recommendations = ranked.slice(0, limit);
+    const recommendations = diversifyRecommendations(ranked, limit);
 
     res.json({
       preferences,
@@ -118,10 +97,7 @@ router.post("/", async (req, res) => {
       recommendations,
     });
   } catch (error) {
-    console.error(
-      "Failed to generate recommendations:",
-      error
-    );
+    console.error("Failed to generate recommendations:", error);
 
     res.status(500).json({
       message: "Failed to generate recommendations",
