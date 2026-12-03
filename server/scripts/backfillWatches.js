@@ -2,16 +2,9 @@ require("dotenv").config();
 const mongoose = require("mongoose");
 const Watch = require("../models/Watch");
 
-const BASE_URL =
-  "https://spacecitytimepiece.com/api/v1/watches";
+const BASE_URL = "https://spacecitytimepiece.com/api/v1/watches";
 
-const BRANDS = [
-  "Omega",
-  "Rolex",
-  "Tudor",
-  "Cartier",
-  "Seiko",
-];
+const BRANDS = ["Omega", "Rolex", "Tudor", "Cartier", "Seiko"];
 
 const APPLY_CHANGES = process.argv.includes("--apply");
 
@@ -37,9 +30,7 @@ async function backfillBrand(brand) {
   const response = await fetch(url);
 
   if (!response.ok) {
-    throw new Error(
-      `Failed to fetch ${brand}: ${response.status}`
-    );
+    throw new Error(`Failed to fetch ${brand}: ${response.status}`);
   }
 
   const data = await response.json();
@@ -89,8 +80,8 @@ async function backfillBrand(brand) {
       braceletMaterials: ref.bracelet_materials || [],
 
       sizes: (ref.sizes || [])
-        .map(size => parseFloat(size))
-        .filter(size => Number.isFinite(size) && size > 0),
+        .map((size) => parseFloat(size))
+        .filter((size) => Number.isFinite(size) && size > 0),
 
       conditions: ref.conditions || [],
       sex: ref.sex || [],
@@ -158,10 +149,7 @@ async function main() {
     console.log("\nBackfill Summary:");
     console.table(results);
 
-    console.log(
-      "\nTotal watches:",
-      await Watch.countDocuments()
-    );
+    console.log("\nTotal watches:", await Watch.countDocuments());
 
     if (!APPLY_CHANGES) {
       console.log("\nPreview complete. No data modified.");
@@ -171,7 +159,7 @@ async function main() {
   }
 }
 
-main().catch(error => {
+main().catch((error) => {
   console.error("Backfill failed:", error);
   process.exitCode = 1;
 });

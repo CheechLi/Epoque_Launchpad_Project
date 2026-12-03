@@ -34,7 +34,7 @@ async function main() {
         Brand: item._id.brand,
         Model: item._id.model,
         Watches: item.count,
-      }))
+      })),
     );
   } finally {
     await mongoose.disconnect();

@@ -35,9 +35,7 @@ async function main() {
   await mongoose.connect(process.env.MONGO_URI);
 
   console.log("Connected to MongoDB");
-  console.log(
-    APPLY_CHANGES ? "APPLY MODE" : "PREVIEW MODE"
-  );
+  console.log(APPLY_CHANGES ? "APPLY MODE" : "PREVIEW MODE");
 
   try {
     const watches = await Watch.find().lean();
@@ -77,9 +75,7 @@ async function main() {
     for (const group of groups.values()) {
       // Prefer the most recently updated record
       group.sort(
-        (a, b) =>
-          new Date(b.updatedAt || 0) -
-          new Date(a.updatedAt || 0)
+        (a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0),
       );
 
       const primary = group[0];
@@ -91,9 +87,7 @@ async function main() {
 
       // Preserve populated fields from duplicate records
       for (const field of fields) {
-        const source = group.find(
-          (watch) => hasValue(watch[field])
-        );
+        const source = group.find((watch) => hasValue(watch[field]));
 
         if (source) {
           merged[field] = source[field];
@@ -112,9 +106,7 @@ async function main() {
       }
 
       if (redundant.length > 0) {
-        console.log(
-          `Merge: ${merged.brand} ${merged.reference}`
-        );
+        console.log(`Merge: ${merged.brand} ${merged.reference}`);
       }
 
       if (APPLY_CHANGES) {
@@ -126,17 +118,17 @@ async function main() {
               await Watch.deleteMany(
                 {
                   _id: {
-                    $in: redundant.map(watch => watch._id),
+                    $in: redundant.map((watch) => watch._id),
                   },
                 },
-                { session }
+                { session },
               );
             }
 
             await Watch.updateOne(
               { _id: primary._id },
               { $set: merged },
-              { session, runValidators: true }
+              { session, runValidators: true },
             );
           });
         } finally {

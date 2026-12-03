@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const mongoose = require("mongoose");
@@ -32,15 +31,9 @@ async function importBrand(brand) {
   const modelGroups = (data.models || []).map((model) => {
     const validRefs = (model.refs || []).filter((ref) => {
       const price = Number(ref.price?.median);
-      const reference = String(
-        ref.ref || ref.reference || ""
-      ).trim();
+      const reference = String(ref.ref || ref.reference || "").trim();
 
-      return (
-        Number.isFinite(price) &&
-        price > 0 &&
-        reference.length > 0
-      );
+      return Number.isFinite(price) && price > 0 && reference.length > 0;
     });
 
     return {
@@ -58,22 +51,21 @@ async function importBrand(brand) {
     let addedThisPass = 0;
 
     for (const { model, refs } of modelGroups) {
-      const end = Math.min(
-        offset + REFS_PER_MODEL_PER_PASS,
-        refs.length
-      );
+      const end = Math.min(offset + REFS_PER_MODEL_PER_PASS, refs.length);
 
       for (let i = offset; i < end; i++) {
         const ref = refs[i];
 
-        const reference = String(ref.ref || ref.reference || "").trim().toUpperCase();
+        const reference = String(ref.ref || ref.reference || "")
+          .trim()
+          .toUpperCase();
 
         if (seen.has(reference)) {
           continue;
         }
 
         seen.add(reference);
-        
+
         watches.push({
           brand: BRAND_NAMES[brand],
           model: model.name,
@@ -94,8 +86,8 @@ async function importBrand(brand) {
           braceletMaterials: ref.bracelet_materials || [],
 
           sizes: (ref.sizes || [])
-            .map(size => parseFloat(size))
-            .filter(size => Number.isFinite(size) && size > 0),
+            .map((size) => parseFloat(size))
+            .filter((size) => Number.isFinite(size) && size > 0),
 
           // Additional attributes
           conditions: ref.conditions || [],
@@ -109,7 +101,6 @@ async function importBrand(brand) {
           imageUrl: ref.image_url,
           sourceUrl: `${BASE_URL}/${brand}.json`,
         });
-
 
         if (watches.length >= LIMIT_PER_BRAND) {
           break;
@@ -144,12 +135,10 @@ async function importBrand(brand) {
 
   await Watch.bulkWrite(operations);
 
-  const uniqueModels = new Set(
-    watches.map((watch) => watch.model)
-  );
+  const uniqueModels = new Set(watches.map((watch) => watch.model));
 
   console.log(
-    `${brand}: Imported ${watches.length} watches across ${uniqueModels.size} models`
+    `${brand}: Imported ${watches.length} watches across ${uniqueModels.size} models`,
   );
 }
 
@@ -163,9 +152,7 @@ async function main() {
       try {
         await importBrand(brand);
       } catch (error) {
-        console.error(
-          `${brand}: ${error.message}`
-        );
+        console.error(`${brand}: ${error.message}`);
       }
     }
   } finally {

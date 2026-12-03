@@ -34,15 +34,15 @@ async function main() {
     const duplicates = [];
 
     for (const watch of watches) {
-      if (!watch.movements?.some(v => v?.trim())) {
+      if (!watch.movements?.some((v) => v?.trim())) {
         audit.missingMovement++;
       }
 
-      if (!watch.caseMaterials?.some(v => v?.trim())) {
+      if (!watch.caseMaterials?.some((v) => v?.trim())) {
         audit.missingMaterial++;
       }
 
-      if (!watch.sizes?.some(v => Number.isFinite(v) && v > 0)) {
+      if (!watch.sizes?.some((v) => Number.isFinite(v) && v > 0)) {
         audit.missingSize++;
       }
 
@@ -50,10 +50,7 @@ async function main() {
         audit.missingImage++;
       }
 
-      if (
-        !Number.isFinite(watch.priceMedian) ||
-        watch.priceMedian <= 0
-      ) {
+      if (!Number.isFinite(watch.priceMedian) || watch.priceMedian <= 0) {
         audit.invalidPrice++;
       }
 
@@ -93,7 +90,7 @@ async function main() {
         Percentage: watches.length
           ? `${((count / watches.length) * 100).toFixed(2)}%`
           : "0%",
-      }))
+      })),
     );
 
     console.log(`\nPotential duplicates: ${duplicates.length}`);
@@ -101,7 +98,6 @@ async function main() {
     if (duplicates.length > 0) {
       console.table(duplicates);
     }
-
   } finally {
     await mongoose.disconnect();
   }
