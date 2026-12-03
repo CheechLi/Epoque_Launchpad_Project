@@ -35,3 +35,6 @@ __pycache__/
 /server/data/image-candidates.json
 /server/data/image-unmatched.json
 /server/data/image-ambiguous.json
+
+# Watch images
+/client/src/assets/images/watches/
